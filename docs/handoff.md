@@ -64,4 +64,8 @@ Design notes for each feature are in [docs/design](design/).
   - **Moving an old project connector in the page:** the lead chose command line only (`npm run setup -- --migrate <folder>`).
   - **A room's own settings on the command line:** skipped for now; they are in the room's **Edit**.
   - **Claude Code posting without asking:** its rule isn't verified; only Codex's is offered.
+- **Windows support:** GitHub runs the checks on Windows for information only; on `ec7f90b` (2026-12-11) 136 tests failed there.
+  - **Test-side, small:** 62 of them come from `process.getuid()` in the setup of `tests/unit/watchers.test.ts`, which doesn't exist on Windows; the watcher is macOS-only, so skip that file there. A few more tests assume Unix paths.
+  - **Product work:** about 50 fail because skill folder writes are turned off on Windows on purpose ("not supported on this platform yet"); building that support is the real task.
+  - **To investigate:** EPERM and ENOENT failures in log files, settings, start at login and draft recovery. Windows file locking and rename rules are the likely cause, but not established; each needs a look.
 - From [REQUIREMENTS.md](REQUIREMENTS.md) (LATER): scheduled rejoin (A14), per-agent modes (M4), Mac notifications (U7), threads and reactions (R11).
