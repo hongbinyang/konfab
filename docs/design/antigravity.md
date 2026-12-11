@@ -1,6 +1,6 @@
 # Antigravity as a third app
 
-**Status:** built on a feature branch; watcher rejoin remains unverified pending real-app testing.
+**Status:** built on a feature branch (2026-12-11); watcher rejoin remains unverified pending real-app testing.
 
 ## Goal
 

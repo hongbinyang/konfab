@@ -194,7 +194,7 @@ describe("getting started", () => {
       env,
       encoding: "utf8",
     });
-    expect(doctor.stdout).toContain("Antigravity backup");
+    expect(doctor.stdout).toContain("Antigravity token file");
     expect(doctor.stdout).toContain("Connector: Antigravity");
     const manualHome = join(home, "manual");
     mkdirSync(manualHome);

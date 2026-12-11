@@ -259,10 +259,10 @@ export async function diagnose(
       (exposedConnector(app.file) || exposedConnector(`${app.file}.bak`))
     )
       add({
-        check: "Antigravity backup",
+        check: "Antigravity token file",
         level: "warn",
         detail: "The app's configuration or backup may expose a token.",
-        fix: "Make that backup private or remove it.",
+        fix: "Use chmod 600 on the configuration file; make the backup private or remove it.",
       });
     const check = `Connector: ${app.name}`;
     if (!existsSync(app.file)) {
