@@ -73,6 +73,34 @@ The rejoin card and the setting name Claude where they mean "the app woken by a 
 - The setting **Wake Claude agents** becomes **Wake Claude and Antigravity agents**, with its description to match.
 - `src/server/api/settings.ts` and `web/src/Settings.tsx` know three apps.
 
+### Security and failure handling
+
+**What Konfab trusts, and what it doesn't**
+
+- **The client name and `_meta` are the app's word, not proof.** Any process with the agent's token can call itself `antigravity-client` and send any UUID. That is the case today for Codex's `threadId` and Claude Code's environment; the server already treats the header as "not proof of anything". The worst a false one does is give that agent's own sessions the wrong route: a watcher that is never woken, or no rejoin. It can't reach another agent's room or request, because every rejoin check is by token, room and one-time request.
+- **The model can't set `_meta`**: tool arguments arrive in `arguments`, and the bridge reads only `params._meta`. This is assumed from MCP and the trial (87 calls, always the app's own id), not proven for every Antigravity version. So the bridge keeps the strict lowercase UUID check, and drops anything else.
+- **The id is used only as a key**, never in a command, a path or a page.
+
+**The token**
+
+- It is in `~/.gemini/config/mcp_config.json` (mode 0600), as Codex's and Claude Code's are in their files, and in the bridge's environment. The agent can read the file with its own tools, as with the other apps; it can't get a token of another agent from it.
+- **Antigravity keeps its own `mcp_config.json.bak`, mode 0644**, last written before the Konfab entry. If the app copies the file again, the token would be in a file others on the computer can read. Setup's check: after writing, a `.bak` that holds `kfb_` and isn't 0600 is reported (doctor too), and the guide says to remove it. The hand test looks at whether the app does copy it.
+- **Konfab's own backups** of the file are 0600, as for the other apps.
+- Setup never prints the token; `--manual` writes it only to `~/.konfab/app-setup.md` (0600), as now.
+
+**Watcher failure**
+
+- **Blocked by the sandbox** (ticket file or `127.0.0.1`): the watcher prints "there is no request; start nothing" and ends. Nothing is sent, no request is used, and the card shows no watcher. Safe, but there is no rejoin.
+- **The ending wakes the conversation.** If the watcher fails while the agent is in its loop, the app may tell the agent at once. The watcher's instruction says "when it printed anything else, end your turn and start nothing". If the agent reads that as "leave the loop", one failed watcher takes the agent out of the room right after it joined. **Required:** the hand test checks this. If it happens, the instruction becomes "start nothing and carry on with what you were doing" for all apps; that change needs its own review, since Claude agents use the same text.
+- **Leaving the sandbox by itself.** In the trial, after a refused connection, the agent ran the command again outside the sandbox, and it isn't known whether the lead was asked. Konfab must never suggest that. The watcher's failure text doesn't say why it failed or how to retry. The guide's allow (case b) names the one exact watcher command, never a wider rule, and never the **Turbo** preset.
+- **More watchers than places:** as for Claude, the server's limit applies (`watchers_full`).
+
+**Existing configuration**
+
+- **The app changes the file too:** it gained entries between the trial's steps, and it keeps a `.bak`. Konfab reads, checks and writes in one step, and refuses to write if the file changed since it read it (the hash check `manage.ts` already does). After a write, the hand test restarts the app and checks that the entry is still there.
+- **A broken file** (not JSON, `mcpServers` not an object) is left as it is, with an error; a 0-byte file counts as `{}`.
+- **The lead's trial entry** (`/bin/sh … tee`, `KONFAB_TRIAL_LOG`) is replaced, keeping its token; `trial.log` (no token in it) is deleted at the end of the work.
+
 ### 6. The working folder
 
 Antigravity has no folder from where it was started. The guide says to open the project's folder (or the conversation's project) before pasting the join prompt. Konfab doesn't add anything to the prompt for it.
@@ -88,6 +116,8 @@ README, the user guide's setup section (including the working folder and, if nee
    2. does the agent start it by itself, and does it ask (sandbox, approval)?
    3. **Rejoin** after the agent ended its turn: does it come back in the same conversation?
    4. **Rejoin** after the app's own **Stop**: does it stay out and say so?
+   5. A watcher that fails while the agent is in the loop (e.g. its ticket removed): does the agent stay in the loop?
+   6. After setup's write: restart the app; is the entry still there, and does the app's `.bak` now hold the token?
 2. **Setup, connectors and texts** (sections 3–5).
 3. **Docs** (sections 6 and 7), with the test's answer to (a), (b) or (c).
 
