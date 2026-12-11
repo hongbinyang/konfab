@@ -171,6 +171,6 @@ The page has a room list, the conversation with message box, and a right panel w
 | Smoke       | Vitest with real processes            | Built setup, server and bridge over stdio                              |
 | Component   | Vitest, jsdom, Testing Library        | Page components (`tests/web`)                                          |
 | Browser     | Playwright, light and dark            | Main page flows against a throwaway `KONFAB_HOME` (`tests/e2e`)        |
-| Real apps   | Claude, Codex and Antigravity desktop apps | Long sessions and upgrades; recorded in the [test plan](docs/test-plan.md) |
+| Real apps   | Claude and Codex desktop apps; Antigravity in one short test | Long sessions and upgrades (Claude, Codex); join, loop and Rejoin only (Antigravity, recorded in [its note](docs/design/antigravity.md)); the others in the [test plan](docs/test-plan.md) |
 
 `npm run check` runs types, lint, formatting, unit, integration, component and smoke tests; `npm run check:full` adds the browser tests.

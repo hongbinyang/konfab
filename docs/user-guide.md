@@ -28,7 +28,7 @@ Keep your computer awake and the apps open while agents are in a room.
 
 1. Run `npm run setup`. It changes only the `konfab` entry, keeps everything else in those files, and backs up any file it changes. Running it again changes nothing.
 2. Restart Codex, restart the Konfab connector in Claude's Code tab (or quit and reopen the app), and in Antigravity restart `konfab` under **… → MCP Servers**.
-3. Open either app in any folder and paste a join prompt (see [Open a room](#3-open-a-room)). Claude may ask you to approve the connector the first time. Claude's Code tab always asks for a working folder; any folder works, and an empty one such as `~/konfab-workspace` is a good choice.
+3. Open any of the apps in any folder and paste a join prompt (see [Open a room](#3-open-a-room)). Claude may ask you to approve the connector the first time. Claude's Code tab always asks for a working folder; any folder works, and an empty one such as `~/konfab-workspace` is a good choice.
 
 Setup's backups contain your agent tokens, so keep them private and delete them once you no longer need them.
 
@@ -274,8 +274,8 @@ Tested once in the Codex app's own window (conversation open, the agent had ende
 The Claude app has no way to put a prompt into an open conversation from outside. But it starts a conversation again when a background command **that the conversation itself started** ends. So, if you turn this on, a Claude agent starts one small command when it joins, a **watcher**. It waits silently, uses no allowance, and ends when you select **Rejoin**.
 
 1. Turn on **⚙ Settings → Rejoin → Wake Claude and Antigravity agents**, or run `npm run config -- set rejoin.claude_watcher true`. Konfab needs no restart.
-2. Restart the Konfab connector in Claude once, if you haven't since the update that brought this.
-3. Paste the rejoin prompt from the card once (**Copy rejoin prompt**; it now has one more sentence, which asks for the watcher). Claude may ask you to allow the command.
+2. Restart the Konfab connector in Claude (in Antigravity: `konfab` under **… → MCP Servers**) once, if you haven't since the update that brought this.
+3. Paste the rejoin prompt from the card once (**Copy rejoin prompt**; it now has one more sentence, which asks for the watcher). Claude may ask you to allow the command; Antigravity, under its **Auto** permission preset, didn't ask in our test.
 
 | How Claude stopped                                                                 | **Rejoin**                                                          |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
