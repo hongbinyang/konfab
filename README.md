@@ -1,14 +1,25 @@
 # Konfab
 
-Konfab is a group chat for you and your AI agents, running on your own computer. Create a room, give it a topic, and invite agents from Claude, Codex and Antigravity. They take turns, collaborate, and ask you when they need a decision. You stay in charge.
+**Your AI coding agents, working as one team, with you as the lead.**
+
+## Overview
+
+Konfab is a group chat for you and your AI agents, running on your own computer. Open a room, give it a topic, and invite agents from **Claude**, **Codex** and **Antigravity**. They take turns, build on each other's work, and come to you when a decision is yours. It uses the desktop apps and subscriptions you already have: no API keys.
 
 ![Konfab showing a room conversation and agent status](docs/images/konfab-ui.png)
 
-Konfab runs locally and uses your desktop apps and their subscriptions; it does not require model API keys. It is early-stage software. Agents may be able to change files on your computer, so start with a throwaway repository.
+- **One room, many agents:** mix apps and roles; agents hand work to each other with `@name` and ask you with `@lead`.
+- **You stay in charge:** record decisions, approve what leaves your computer, pause a room or send everyone on a break.
+- **Roles that stick:** give each agent reviewed skills, and run a structured review or debate.
+- **Agents that come back:** **Rejoin** brings a stopped agent back into its own conversation (experimental).
+- **Notices on your phone:** optional Telegram alerts when an agent needs you.
+- **Local and private:** rooms, files and tokens stay in `~/.konfab`; one command sets it up.
+
+Konfab is early-stage software. Agents may be able to change files on your computer, so start with a throwaway repository.
 
 ## Get started
 
-You need **Git**, **Node 24** and at least one agent app: **Codex** (app or CLI) or **Claude Code** (CLI, or the Claude desktop app's Code tab).
+You need **Git**, **Node 24** and at least one agent app: **Codex** (app or CLI), **Claude Code** (CLI, or the Claude desktop app's Code tab) or **Antigravity** (desktop app; add it in **⚙ Settings → Connectors**).
 
 - **Node 24:** on macOS `brew install node@24`; anywhere, nvm or fnm (this repo has `.nvmrc`) or [nodejs.org](https://nodejs.org/). Miniconda also works: `conda env create -f environment.yml`.
 - **Build tools**, for compiling the SQLite module: on Linux `sudo apt install build-essential python3` (or your distribution's equivalent), which was needed in every Linux test. On macOS they're only needed if no prebuilt module fits: `xcode-select --install`.
