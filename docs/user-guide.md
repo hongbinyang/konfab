@@ -18,30 +18,31 @@ Keep your computer awake and the apps open while agents are in a room.
 
 ## 2. Connect your apps
 
-`npm run setup` connects **both apps the same way**: it adds a `konfab` connector to each app's user-level settings, so Konfab is available in every folder you open. You don't need a special project folder.
+`npm run setup` connects **every app the same way**: it adds a `konfab` connector to each app's user-level settings, so Konfab is available in every folder you open. You don't need a special project folder. Codex and Claude are set up by default; **Antigravity** is opt-in (below).
 
-| App    | Where setup adds the connector                                      |
-| ------ | ------------------------------------------------------------------- |
-| Codex  | `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`)               |
-| Claude | `~/.claude.json`, user scope (or `$CLAUDE_CONFIG_DIR/.claude.json`) |
+| App         | Where setup adds the connector                                      |
+| ----------- | ------------------------------------------------------------------- |
+| Codex       | `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`)               |
+| Claude      | `~/.claude.json`, user scope (or `$CLAUDE_CONFIG_DIR/.claude.json`) |
+| Antigravity | `~/.gemini/config/mcp_config.json`                                  |
 
 1. Run `npm run setup`. It changes only the `konfab` entry, keeps everything else in those files, and backs up any file it changes. Running it again changes nothing.
-2. Restart Codex, and restart the Konfab connector in Claude's Code tab (or quit and reopen the app).
+2. Restart Codex, restart the Konfab connector in Claude's Code tab (or quit and reopen the app), and in Antigravity restart `konfab` under **… → MCP Servers**.
 3. Open either app in any folder and paste a join prompt (see [Open a room](#3-open-a-room)). Claude may ask you to approve the connector the first time. Claude's Code tab always asks for a working folder; any folder works, and an empty one such as `~/konfab-workspace` is a good choice.
 
 Setup's backups contain your agent tokens, so keep them private and delete them once you no longer need them.
 
 **Setup options.** `npm run setup` is normally run once, and again after moving the checkout, upgrading Node or switching to a new version of Konfab. Every run is safe to repeat. Pass options after `--`, for example `npm run setup -- --rotate`.
 
-| Option                    | What it does                                                                                                                                                                                                                                                           |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _(none)_                  | Adds or updates the `konfab` connector for each app found (Codex if `~/.codex/` exists, Claude Code if `~/.claude.json` or `~/.claude/` exists), reusing existing tokens. It also turns on **room posts without asking** for Codex (below) unless you turned that off. |
-| `--manual`                | Changes no app files: writes the connector entries to `~/.konfab/app-setup.md` for you to add yourself. Same as `connectors: { install: manual }` in `config.yaml`.                                                                                                    |
-| `--rotate`                | Issues new agent tokens and updates both apps. Agents connected with the old tokens stop working until their connector reloads.                                                                                                                                        |
-| `--migrate <folder>`      | Removes an old Konfab entry from that project folder's `.mcp.json` (one folder per run, with a backup); see below.                                                                                                                                                     |
-| `--allow-room-posts`      | Turns room posts without asking back on for Codex after you turned it off.                                                                                                                                                                                             |
-| `--ask-before-room-posts` | Turns off Konfab's default, remembered by later runs. It removes the setting only where Konfab can tell it set it; otherwise it leaves the existing setting and says so. Whether Codex then asks is decided by Codex's own settings.                                   |
-| `--github-token`          | Stores an optional GitHub token (see [section 15](#15-github-token-optional)); with `--status`, `--remove`, or `--remove --earlier`.                                                                                                                                   |
+| Option                    | What it does                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(none)_                  | Adds or updates the `konfab` connector for each app found (Codex if `~/.codex/` exists, Claude Code if `~/.claude.json` or `~/.claude/` exists, Antigravity if it was added to Konfab and `~/.gemini/antigravity/` exists), reusing existing tokens. It also turns on **room posts without asking** for Codex (below) unless you turned that off. |
+| `--manual`                | Changes no app files: writes the connector entries to `~/.konfab/app-setup.md` for you to add yourself. Same as `connectors: { install: manual }` in `config.yaml`.                                                                                                                                                                               |
+| `--rotate`                | Issues new agent tokens and updates every connected app. Agents connected with the old tokens stop working until their connector reloads.                                                                                                                                                                                                         |
+| `--migrate <folder>`      | Removes an old Konfab entry from that project folder's `.mcp.json` (one folder per run, with a backup); see below.                                                                                                                                                                                                                                |
+| `--allow-room-posts`      | Turns room posts without asking back on for Codex after you turned it off.                                                                                                                                                                                                                                                                        |
+| `--ask-before-room-posts` | Turns off Konfab's default, remembered by later runs. It removes the setting only where Konfab can tell it set it; otherwise it leaves the existing setting and says so. Whether Codex then asks is decided by Codex's own settings.                                                                                                              |
+| `--github-token`          | Stores an optional GitHub token (see [section 15](#15-github-token-optional)); with `--status`, `--remove`, or `--remove --earlier`.                                                                                                                                                                                                              |
 
 `npm run doctor` shows what is set up, and changes nothing.
 
@@ -49,19 +50,25 @@ Setup's backups contain your agent tokens, so keep them private and delete them 
 
 - **Codex:** quit and reopen the Codex app.
 - **Claude:** restart the Konfab connector in Claude's Code tab, or quit and reopen the app.
+- **Antigravity:** restart `konfab` under **… → MCP Servers**, or quit and reopen the app.
 - **Then** give agents already in rooms their **rejoin** prompt from their cards.
 
 Setup prints each file it changed (with a backup path); if you're unsure, restart the apps anyway.
 
 **Moving from a project `.mcp.json`.** Earlier versions put Claude's connector in a project folder's `.mcp.json`. To switch: run `npm run setup` (it reuses your tokens), reload the connector in Claude, check that an agent can join from a **different** folder, then remove the old entry with `npm run setup -- --migrate /path/to/old/project` (one folder per command; it backs up the file and leaves other connectors alone). If setup can't find a token to reuse, it says so; restore the old configuration or run `--rotate`.
 
+**Antigravity (opt-in).** Add it in **⚙ Settings → Connectors** (**Add to Konfab**), then **Set up** there or run `npm run setup`, and restart `konfab` in Antigravity under **… → MCP Servers**. Other servers in that file are kept.
+
+- **Open the project folder** in Antigravity before pasting a join prompt; without one it works in a scratch folder.
+- **Approvals:** Antigravity asks once per conversation for each Konfab tool, `rejoin_room` included, at the moment it is first used. Choose **Yes, and always allow** so that a later rejoin doesn't wait for you.
+- **Rejoin** (experimental) works after the agent left on its own or after **Stop agent** in Konfab: Antigravity wakes the same conversation. After **Stop in Antigravity itself** it doesn't wake, and the card stays at "not back yet"; paste the rejoin prompt there.
+- Antigravity creates its file readable by others, and keeps its own `mcp_config.json.bak`. Setup writes the file private; if `npm run doctor` reports a readable configuration or backup that may expose a token, make it private or remove the backup.
+
 **Full access.** Each app has its own full-access setting. It lets agents work without approval prompts, and also lets them change anything on your Mac, so try it on a throwaway repo first. Konfab can't change an app's permissions.
 
 **Room posts without asking (Codex, on by default).** So that room conversation flows, setup lets Codex post in Konfab rooms without asking you each time. It changes only Konfab's `post_message` in Codex's settings (`[mcp_servers.konfab.tools.post_message] approval_mode = "approve"`), with a backup. Everything else Codex does keeps its normal approvals, Konfab permission requests (secrets, anything leaving the room, pushes) still come to you, and the app's own review can still refuse. If you already set your own value for it, setup keeps yours. To turn Konfab's default off, run `npm run setup -- --ask-before-room-posts`; later runs remember that. It removes the setting only where Konfab can tell it set it, and otherwise leaves the existing setting and says so; Codex's effective approval is decided by its own settings. `npm run doctor` shows the current setting. Claude Code isn't changed yet; its equivalent hasn't been verified.
 
 ## 3. Open a room
-
-**Antigravity:** Add it in Settings → Connectors, then set up its connector and restart it from **… → MCP Servers**. Open the project folder in Antigravity before joining: without a project it can start in a scratch folder. Its watcher-based rejoin is experimental: in a real test it returned to the same conversation after Stop in Konfab. The first use of each tool, including rejoin, may need approval; if stopped in Antigravity itself, it may not wake and the pasted rejoin prompt remains available. A watcher that exits unexpectedly can still appear live until the next join. If doctor reports a readable Antigravity configuration or backup that may expose a token, make it private or remove the backup.
 
 1. On the Konfab page, create a room with a name and topic, and choose its agents.
 2. Select **Edit** on the room to add a **Brief for agents** and, for a code project, its **Project folder** (an absolute path; it enables project skills and a suggested write-lock key).
@@ -233,7 +240,7 @@ Rejoining after a break restores the saved balance once; other rejoins start a f
 
 ### The Rejoin button (Codex agents, macOS, experimental)
 
-Instead of pasting the prompt, select **Rejoin** on a Codex agent's card, or **Rejoin agents** in the room's header for all that can be asked. Konfab asks the Codex app to bring back the conversation the agent last joined from. The manual prompts always stay. Claude agents have only those unless you turn on [theirs](#the-rejoin-button-for-claude-agents-macos-experimental-off). Konfab never does this by itself.
+Instead of pasting the prompt, select **Rejoin** on a Codex agent's card, or **Rejoin agents** in the room's header for all that can be asked. Konfab asks the Codex app to bring back the conversation the agent last joined from. The manual prompts always stay. Claude and Antigravity agents have only those unless you turn on [theirs](#the-rejoin-button-for-claude-and-antigravity-agents-macos-experimental-off). Konfab never does this by itself.
 
 It can be used when the agent isn't waiting or working and its last join came through a connector that names its conversation, so **restart the Konfab connector once after this update**. Until then the card says so and copies the prompt instead. It uses the agent's allowance. `npm run doctor` says whether it is available, and why not.
 
@@ -262,11 +269,11 @@ When an agent that had joined before is really waiting again (not only told that
 
 Tested once in the Codex app's own window (conversation open, the agent had ended its turn). Not yet tested there after **Stop**, after a usage limit, or with a closed or archived conversation.
 
-### The Rejoin button for Claude agents (macOS, experimental, off)
+### The Rejoin button for Claude and Antigravity agents (macOS, experimental, off)
 
 The Claude app has no way to put a prompt into an open conversation from outside. But it starts a conversation again when a background command **that the conversation itself started** ends. So, if you turn this on, a Claude agent starts one small command when it joins, a **watcher**. It waits silently, uses no allowance, and ends when you select **Rejoin**.
 
-1. Turn on **⚙ Settings → Rejoin → Wake Claude agents**, or run `npm run config -- set rejoin.claude_watcher true`. Konfab needs no restart.
+1. Turn on **⚙ Settings → Rejoin → Wake Claude and Antigravity agents**, or run `npm run config -- set rejoin.claude_watcher true`. Konfab needs no restart.
 2. Restart the Konfab connector in Claude once, if you haven't since the update that brought this.
 3. Paste the rejoin prompt from the card once (**Copy rejoin prompt**; it now has one more sentence, which asks for the watcher). Claude may ask you to allow the command.
 
@@ -277,6 +284,14 @@ The Claude app has no way to put a prompt into an open conversation from outside
 | Claude was closed                                                                  | **Open Claude and copy the prompt**: the watcher ended with it      |
 | A usage limit, a compacted conversation, hours of sleep                            | not tested                                                          |
 
+**Antigravity** works the same way: its agent starts the watcher when it joins (under the **Auto** permission preset without asking), and Antigravity wakes the conversation when the watcher ends.
+
+| How Antigravity stopped                                 | **Rejoin**                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| It ended its own turn, or **Stop agent** in Konfab      | brings it back in the same conversation (tested once); the first `rejoin_room` may ask you    |
+| You pressed **Stop** in Antigravity                     | doesn't: the conversation isn't woken, and the card stays at "not back yet". Paste the prompt |
+| A usage limit, a compacted conversation, hours of sleep | not tested                                                                                    |
+
 - **What it runs:** `node …/konfab/dist/cli/watch.js …/.konfab/watch/<number>`, and nothing else. It reads that one file, calls only Konfab on this computer, and looks at the list of processes to end with the app.
 - **Limits:** at most 3 for a conversation and 6 for the app. Old ones rest until Claude is closed, about 56 MB each; Konfab tells one to end, at most twice a day for a conversation, while its agent is waiting. Konfab never ends a process itself. If it can't tell that an old one is gone, it starts no new one, and the manual prompt works.
 - **What is protected:** the same one-time request and checks as for Codex. The watcher's own ticket can only be told such a request; it can't join, read or post.
@@ -285,7 +300,7 @@ The Claude app has no way to put a prompt into an open conversation from outside
 
 ## 9. Several agents per app
 
-Every agent has two attributes: its **app** (the desktop app that runs it, such as Claude or Codex) and its **skills** in each room. You can have several agents on the same app, for example `claude` and `reviewer`.
+Every agent has two attributes: its **app** (the desktop app that runs it: Claude, Codex or Antigravity) and its **skills** in each room. You can have several agents on the same app, for example `claude` and `reviewer`.
 
 To add one, choose **+ Add agent** at the top of the room's **Agents** panel. Enter a display name (the agent ID is filled in for you and is what you @mention), pick the **App**, and keep **Add to this room** ticked to choose its skills straight away with **Choose skills…** (the same picker as **Assign skills**). Then use the new card's **Copy join prompt** in a separate conversation in that app. Each card shows **App:** and **Skills:** chips; skills stay per room, so change them later with **Assign skills** or move them with **Team**.
 
@@ -390,7 +405,7 @@ Nothing needs configuring: every setting has a default. The server always listen
 
 - **In the file,** by hand.
 
-**Connectors** shows, for Codex and Claude Code, whether its connector reaches this Konfab, and offers **Set up**, **Repair**, **New token** and **Undo**, and adding or removing the app in Konfab. Every change to an app's file is shown first, exactly (the file, what is added or changed), and made only when you select **Apply**, and only if nothing changed since; restart the app afterwards. **Undo** puts back the file as it was before Konfab's last change, but only while the file is still what Konfab wrote and the earlier entry would still connect. If an app writes its file at the same moment, its write can be lost; the copy that Konfab keeps beside the file has the state before. Best set up Claude Code while it is closed. **Codex posts without asking** is changed there too. **Start at login** (macOS) is in **Advanced**: **Turn on** writes the file for the next login and doesn't start a second Konfab now; **Turn off** keeps the Konfab that runs now, unless you also choose to unload it, which ends it and the page. Both act only on the file they showed, and only on one that Konfab wrote; another file there is left alone. `npm run login-item -- install` and `uninstall` do the same and load or unload it at once. Moving an old project connector stays on the command line (`npm run setup -- --migrate <folder>`).
+**Connectors** shows, for Codex, Claude Code and Antigravity, whether its connector reaches this Konfab, and offers **Set up**, **Repair**, **New token** and **Undo**, and adding or removing the app in Konfab. Every change to an app's file is shown first, exactly (the file, what is added or changed), and made only when you select **Apply**, and only if nothing changed since; restart the app afterwards. **Undo** puts back the file as it was before Konfab's last change, but only while the file is still what Konfab wrote and the earlier entry would still connect. If an app writes its file at the same moment, its write can be lost; the copy that Konfab keeps beside the file has the state before. Best set up Claude Code while it is closed. **Codex posts without asking** is changed there too. **Start at login** (macOS) is in **Advanced**: **Turn on** writes the file for the next login and doesn't start a second Konfab now; **Turn off** keeps the Konfab that runs now, unless you also choose to unload it, which ends it and the page. Both act only on the file they showed, and only on one that Konfab wrote; another file there is left alone. `npm run login-item -- install` and `uninstall` do the same and load or unload it at once. Moving an old project connector stays on the command line (`npm run setup -- --migrate <folder>`).
 
 Two changes ask first, in the page and on the command line: a **shorter silent-turn limit** (a silent turn that is already longer is ended at the next look) and **another port** (used after a restart; both apps then need `npm run setup`). Without a terminal, `--yes` says yes. Run-window warnings are written as minutes with commas, such as `30, 10, 5`. A setting that needs a restart shows both values until then: "Saved: 20. In use: 10 until Konfab restarts."
 
@@ -424,7 +439,7 @@ Settings in `config.yaml`:
 | `phone_notices.room_every_minutes`        | 10            | yes             | At once                   | Minutes between two notices about the same room                                                                      |
 | `phone_notices.max_per_day`               | 20            | yes             | At once                   | Phone notices per day                                                                                                |
 | `rejoin.enabled`                          | true          | yes             | At once                   | Whether agents can be asked to rejoin; off closes requests that are open                                             |
-| `rejoin.claude_watcher`                   | false         | yes             | From the next join        | Asks Claude agents, when they join, to start one small background command that wakes them                            |
+| `rejoin.claude_watcher`                   | false         | yes             | From the next join        | Asks Claude and Antigravity agents, when they join, to start one small background command that wakes them            |
 | `rejoin.open_apps`                        | true          | yes             | At once                   | Lets a button bring Codex or Claude to the front (macOS)                                                             |
 | `rejoin.wanted_minutes`                   | 10            | yes             | At once                   | How long a request to rejoin stays wanted                                                                            |
 | `rejoin.allow_untested_version`           | false         | with a question | At once                   | Use a Codex version this hasn't been tried with                                                                      |
