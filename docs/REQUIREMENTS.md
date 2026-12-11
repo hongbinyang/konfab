@@ -15,7 +15,7 @@ Give the user a simple, Slack-like chat on their Mac where they can create rooms
 
 **Design principle:** keep it practical and simple. If a feature does not help the first real conversations, it waits.
 
-**Why build it:** research on 2026-11-06 found no existing app that lets agents take part through the installed Claude and Codex desktop apps and respond without being prompted. See `reports/AI agent group chat apps.md`.
+**Why build it:** research on 2026-11-06 found no existing app that lets agents take part through the installed Claude and Codex desktop apps and respond without being prompted. See `docs/research/reports/AI agent group chat apps.md`.
 
 ### Out of scope for v1
 
@@ -338,7 +338,7 @@ Each feature is built on its own branch and must pass `npm run check`. It is the
 
 ## 17. Version 1.2
 
-Added from 2026-11-09 to 2026-11-12, each feature agreed with the user in the project room. Design notes for each are in [docs/design](docs/design/).
+Added from 2026-11-09 to 2026-11-12, each feature agreed with the user in the project room. Design notes for each are in [docs/design](design/).
 
 ### V6. Connector setup
 
@@ -393,7 +393,7 @@ _Skill bundles replace the former role assignments; see SA5–SA6._
 
 ### Room agent names
 
-Design: [room names for agents](docs/design/agent-names.md).
+Design: [room names for agents](design/agent-names.md).
 
 | ID | Priority | Requirement |
 | -- | -------- | ----------- |
@@ -407,7 +407,7 @@ Design: [room names for agents](docs/design/agent-names.md).
 
 ## 18. Skill-based agent assignments
 
-**Status:** Shipped on 2026-11-13. SL4–SL5 describe retired role behavior; the current assignment requirements are below. Design: [skill-based assignments](docs/design/skill-assignment.md).
+**Status:** Shipped on 2026-11-13. SL4–SL5 describe retired role behavior; the current assignment requirements are below. Design: [skill-based assignments](design/skill-assignment.md).
 
 Skills are the assignment concept: a skill can describe an agent's responsibilities as well as a procedure, and an agent can use a combination of skills. Skills remain standard Agent Skills folders stored locally; the product should simplify both its interface and implementation by removing the separate role model.
 
@@ -440,7 +440,7 @@ Skills are the assignment concept: a skill can describe an agent's responsibilit
 
 ## 19. Import a local skill
 
-**Status:** Implemented on `feature/local-skill-import`; in review. Design: [local skill import](docs/design/local-skill-import.md).
+**Status:** Implemented on `feature/local-skill-import`; in review. Design: [local skill import](design/local-skill-import.md).
 
 The lead can bring a skill from elsewhere on their computer into a personal or project library without manually creating a matching folder. Importing never assigns it to an agent.
 
@@ -465,7 +465,7 @@ Importing multiple skills at once and importing archives are out of scope for th
 
 ## 20. Formatting while writing
 
-**Status:** Implemented. Design: [message editor](docs/design/message-editor.md).
+**Status:** Implemented. Design: [message editor](design/message-editor.md).
 
 | ID | Priority | Requirement |
 | -- | -- | -- |
@@ -497,7 +497,7 @@ Not yet verified: a real macOS login item.
 
 ## 22. Phone notices
 
-**Status:** Implemented. Design: [Telegram notifications](docs/design/telegram-notifications.md).
+**Status:** Implemented. Design: [Telegram notifications](design/telegram-notifications.md).
 
 | ID | Priority | Requirement |
 | -- | -- | -- |
@@ -515,7 +515,7 @@ Verified once with the lead's own bot (2026-11-26): set up in the page with the 
 
 ## 23. Asking agents to rejoin
 
-**Status:** Implemented, marked experimental. Design: [Rejoin agents button](docs/design/rejoin-agents.md).
+**Status:** Implemented, marked experimental. Design: [Rejoin agents button](design/rejoin-agents.md).
 
 | ID | Priority | Requirement |
 | -- | -- | -- |
@@ -537,7 +537,7 @@ Verified once in the app's own window: conversation open, turn ended normally (2
 
 ## 24. Asking Claude agents to rejoin
 
-**Status:** Implemented, off by default, marked experimental. Design: [a background watcher](docs/design/rejoin-claude.md).
+**Status:** Implemented, off by default, marked experimental. Design: [a background watcher](design/rejoin-claude.md).
 
 | ID | Priority | Requirement |
 | -- | -- | -- |
@@ -556,7 +556,7 @@ Verified by hand with the watcher in the app's own window, once (2026-11-24): th
 
 ## 25. Stopping one agent
 
-**Status:** Implemented. Design: [Stop button for one agent](docs/design/stop-agent.md).
+**Status:** Implemented. Design: [Stop button for one agent](design/stop-agent.md).
 
 | ID | Priority | Requirement |
 | -- | -- | -- |
@@ -575,7 +575,7 @@ Verified once in each app's own window (2026-11-24): a waiting agent was stopped
 
 ## 26. Stop and Rejoin in every situation
 
-**Status:** First phase implemented. Design: [Stop and Rejoin in every situation](docs/design/robust-stop-rejoin.md).
+**Status:** First phase implemented. Design: [Stop and Rejoin in every situation](design/robust-stop-rejoin.md).
 
 | ID | Priority | Requirement |
 | -- | -- | -- |
@@ -592,7 +592,7 @@ Not yet verified by hand: opening each app from the page, the agent's own answer
 
 ## 27. Settings in the page and on the command line
 
-**Status:** First phase implemented (Rejoin, the options of phone notices, and the command line for all settings in `config.yaml`), and setting up phone notices in the page, except pasting the token there ([plan](docs/design/settings-phone-setup.md)). Design: [Settings](docs/design/settings.md). Everything the setup commands do, and all settings in the page, come with later phases.
+**Status:** First phase implemented (Rejoin, the options of phone notices, and the command line for all settings in `config.yaml`), and setting up phone notices in the page, except pasting the token there ([plan](design/settings-phone-setup.md)). Design: [Settings](design/settings.md). Everything the setup commands do, and all settings in the page, come with later phases.
 
 | ID | Priority | Requirement |
 | -- | -- | -- |

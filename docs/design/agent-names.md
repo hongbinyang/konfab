@@ -1,6 +1,6 @@
 # Room names for agents
 
-Implements AN1–AN6 in [REQUIREMENTS.md](../../REQUIREMENTS.md) (section 17, "Room agent names"). AN7 is out of scope.
+Implements AN1–AN6 in [REQUIREMENTS.md](../REQUIREMENTS.md) (section 17, "Room agent names"). AN7 is out of scope.
 
 The lead names an agent when adding it to a room, for example "A". From then on, the lead and the other agents mention it as `@A`. The name can be changed or cleared until the agent first joins that room; after that it is fixed. Agent IDs, sessions, tokens and stored message recipients do not change. This note relaxes one rule from [multiple agents per app](multi-agent-apps.md): agent IDs are no longer the only mention targets.
 

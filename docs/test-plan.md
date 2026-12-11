@@ -1,7 +1,7 @@
 # Konfab test plan
 
 **Baseline:** 2026-11-06; the results in section 7 are historical, not current release evidence. See [Developer handoff](developer-handoff.md) for the current workflow.
-**Applies to:** [REQUIREMENTS.md](../REQUIREMENTS.md) and [DESIGN.md](../DESIGN.md)
+**Applies to:** [REQUIREMENTS.md](REQUIREMENTS.md) and [DESIGN.md](DESIGN.md)
 
 ## 1. Goals
 

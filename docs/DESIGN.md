@@ -1,13 +1,13 @@
 # Konfab: Design
 
-**Status:** Current architecture, updated 2026-11-13 for skill-based assignments (schema v33). Feature detail lives in the [design notes](docs/design/README.md); the [developer handoff](docs/developer-handoff.md) has the code map and workflow. Code and tests are authoritative for a given checkout.
+**Status:** Current architecture, updated 2026-11-13 for skill-based assignments (schema v33). Feature detail lives in the [design notes](design/README.md); the [developer handoff](developer-handoff.md) has the code map and workflow. Code and tests are authoritative for a given checkout.
 **Requirements:** [REQUIREMENTS.md](REQUIREMENTS.md)
 
 ## 1. Summary
 
 Konfab is a local chat server with a web page for the lead and a small MCP bridge for each agent conversation. The server owns all state and decides whose turn it is; agents never talk to each other directly. An agent has two attributes: its **app** (the desktop app that runs it) and its **assignment** in each room (ordered skills plus room instructions).
 
-Desktop-app behaviour depends on the client and model. Automated tests use scripted agents; see the [test plan](docs/test-plan.md) for what has been checked with real apps.
+Desktop-app behaviour depends on the client and model. Automated tests use scripted agents; see the [test plan](test-plan.md) for what has been checked with real apps.
 
 ## 2. Architecture
 
@@ -39,7 +39,7 @@ Desktop-app behaviour depends on the client and model. Automated tests use scrip
 | **Single process with SQLite**     | One user and a few agents; a database server or queue would add work with no benefit.                                           |
 | **Session ID in every tool call**  | An app may share one bridge across conversations, so state is tied to the session, not the process.                             |
 | **One credential per app**         | An app's connector holds one token; named agents of that app are chosen with `join_room(as)`. This organises a team; it is not a security boundary. |
-| **Skills are the only assignment** | A skill can describe responsibilities or a procedure; agents get an ordered list. Roles were removed in v33 ([design](docs/design/skill-assignment.md)). |
+| **Skills are the only assignment** | A skill can describe responsibilities or a procedure; agents get an ordered list. Roles were removed in v33 ([design](design/skill-assignment.md)). |
 
 ## 3. Local data and config
 
@@ -82,7 +82,7 @@ The bridge offers these MCP tools; each returns JSON.
 | Tool                                 | Purpose                                                                                     |
 | ------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `join_room`                          | Join a room (optionally `as` a named agent). Returns session, topic, rules, members, assignment, recent messages. |
-| `rejoin_room`                        | Only with a one-time request the lead sent: come back to its room ([design](docs/design/rejoin-agents.md)). Answers as `join_room`, or `closed`. Both answers can have a [watcher](docs/design/rejoin-claude.md) to start, if the lead turned that on. |
+| `rejoin_room`                        | Only with a one-time request the lead sent: come back to its room ([design](design/rejoin-agents.md)). Answers as `join_room`, or `closed`. Both answers can have a [watcher](design/rejoin-claude.md) to start, if the lead turned that on. |
 | `wait_for_turn`                      | `turn`, `idle`, `closed` or `replaced`. A turn carries rules, unseen messages, decisions, assignment and any format step. |
 | `post_message`, `pass_turn`          | End the turn. A post sets `next`: `self`, `agent`, `lead` or `done`.                         |
 | `hand_off`                           | Queue a continuation for another member after a post that left none.                         |
@@ -98,7 +98,7 @@ The page generates a join prompt for each agent and room. It tells the agent to 
 
 ## 6. Turns
 
-By default a room has at most one ordinary active turn. Optional **parallel lead mentions** (per room, off by default) let explicitly mentioned waiting agents answer at once, at most one turn per agent and `max_parallel_lead_turns` per room; busy agents get a queued note on their next Konfab call and are asked to check in every `checkin_minutes` ([design](docs/design/parallel-lead.md)).
+By default a room has at most one ordinary active turn. Optional **parallel lead mentions** (per room, off by default) let explicitly mentioned waiting agents answer at once, at most one turn per agent and `max_parallel_lead_turns` per room; busy agents get a queued note on their next Konfab call and are asked to check in every `checkin_minutes` ([design](design/parallel-lead.md)).
 
 | Event                          | Result                                                                     |
 | ------------------------------ | -------------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ By default a room has at most one ordinary active turn. Optional **parallel lead
 
 ### What an agent is told
 
-Each turn and join builds instructions in this order: the lead rule; the room brief; a pointer to the agent's assignment (if it has one); who may edit files; Konfab's core rules. The **assignment** itself is a separate field: on a change it carries the precedence rule (room rules and lead > room instructions > skills in order), the room instructions, and each skill as full text or summary, with a one-time change notice; otherwise a short reminder. An assignment is at most 64 KiB, checked whenever it changes. An agent mid-turn keeps a snapshot of its assignment until its next turn. Details: [skill-based assignments](docs/design/skill-assignment.md).
+Each turn and join builds instructions in this order: the lead rule; the room brief; a pointer to the agent's assignment (if it has one); who may edit files; Konfab's core rules. The **assignment** itself is a separate field: on a change it carries the precedence rule (room rules and lead > room instructions > skills in order), the room instructions, and each skill as full text or summary, with a one-time change notice; otherwise a short reminder. An assignment is at most 64 KiB, checked whenever it changes. An agent mid-turn keeps a snapshot of its assignment until its next turn. Details: [skill-based assignments](design/skill-assignment.md).
 
 ## 7. Run windows, breaks and status
 
@@ -128,19 +128,19 @@ A tool call can wait only until the app's timeout (about a minute), and each idl
 - **Breaks:** **Take a break** closes waiting agents so they use nothing until the lead pastes join prompts again; **Pause** keeps them waiting.
 - **Status:** Not joined, Waiting for a turn, Queued, Working (with the agent's status detail), Waiting for approval, Run window ended, On break, No contact. "No contact" is inferred after `wait_timeout_seconds` + 60 s without a call and may mean the app is out of allowance.
 
-The activity timeline reads the event log; observed waits and answer times are measurements, not guarantees ([listening status](docs/design/listening-status.md), [busy visibility](docs/design/busy-visibility.md)).
+The activity timeline reads the event log; observed waits and answer times are measurements, not guarantees ([listening status](design/listening-status.md), [busy visibility](design/busy-visibility.md)).
 
 ## 8. Lead controls
 
 - **Permissions:** `request_permission` returns `pending` until the lead decides on the page (or a configured pre-approval matches, still logged). Push approvals cover one repository, branch and base..head range, and agents recheck it before pushing. Konfab cannot see what apps send; this relies on agents following the rule.
 - **Decisions:** agents propose, the lead confirms, rejects, revises or retires. Confirmed decisions (up to `max_decision_chars`) come with each turn; versions are kept.
-- **Formats:** review and debate runs schedule member slots and rounds and propose a final decision ([formats and locks](docs/design/formats-and-locks.md)).
+- **Formats:** review and debate runs schedule member slots and rounds and propose a final decision ([formats and locks](design/formats-and-locks.md)).
 - **Locks:** advisory write locks per resource key, held by a live session.
-- **Rooms:** pause, break, archive, export as Markdown, permanent deletion of archived rooms ([room deletion](docs/design/room-deletion.md)).
+- **Rooms:** pause, break, archive, export as Markdown, permanent deletion of archived rooms ([room deletion](design/room-deletion.md)).
 
 ## 9. Skills
 
-Skills are Agent Skills folders in three local libraries: personal (`~/.konfab/skills`), project (`<project>/.konfab/skills`) and read-only built-in (`pm`, `implementer`, `reviewer`, `qa`). Every **Save revision** stores an immutable snapshot (files deduplicated in `skill_blobs`); reviews are per revision; usages block Trash. Public skills are found by live GitHub search and copied into the personal library only when assigned, pinned to the previewed commit ([public sources](docs/design/skill-sources-phase2.md)). Konfab never runs skill scripts, and skills grant no permissions.
+Skills are Agent Skills folders in three local libraries: personal (`~/.konfab/skills`), project (`<project>/.konfab/skills`) and read-only built-in (`pm`, `implementer`, `reviewer`, `qa`). Every **Save revision** stores an immutable snapshot (files deduplicated in `skill_blobs`); reviews are per revision; usages block Trash. Public skills are found by live GitHub search and copied into the personal library only when assigned, pinned to the previewed commit ([public sources](design/skill-sources-phase2.md)). Konfab never runs skill scripts, and skills grant no permissions.
 
 ## 10. Web API and page
 
@@ -171,6 +171,6 @@ The page has a room list, the conversation with message box, and a right panel w
 | Smoke       | Vitest with real processes            | Built setup, server and bridge over stdio                              |
 | Component   | Vitest, jsdom, Testing Library        | Page components (`tests/web`)                                          |
 | Browser     | Playwright, light and dark            | Main page flows against a throwaway `KONFAB_HOME` (`tests/e2e`)        |
-| Real apps   | Claude and Codex desktop apps; Antigravity in one short test | Long sessions and upgrades (Claude, Codex); join, loop and Rejoin only (Antigravity, recorded in [its note](docs/design/antigravity.md)); the others in the [test plan](docs/test-plan.md) |
+| Real apps   | Claude and Codex desktop apps; Antigravity in one short test | Long sessions and upgrades (Claude, Codex); join, loop and Rejoin only (Antigravity, recorded in [its note](design/antigravity.md)); the others in the [test plan](test-plan.md) |
 
 `npm run check` runs types, lint, formatting, unit, integration, component and smoke tests; `npm run check:full` adds the browser tests.

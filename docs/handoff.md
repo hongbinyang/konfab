@@ -30,7 +30,7 @@ Re-propose these in the new room so the lead can confirm them there:
 
 ## What exists today
 
-Everything below is on `main`, reviewed and tested (316 tests and 7 smoke tests at `5e564ea`). The full list with IDs is in [REQUIREMENTS.md](../REQUIREMENTS.md) section 17. See the [user guide](user-guide.md) for how to use each part.
+Everything below is on `main`, reviewed and tested (316 tests and 7 smoke tests at `5e564ea`). The full list with IDs is in [REQUIREMENTS.md](REQUIREMENTS.md) section 17. See the [user guide](user-guide.md) for how to use each part.
 
 | Area            | Shipped                                                                                                                                                  |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,4 +64,4 @@ Design notes for each feature are in [docs/design](design/).
   - **Moving an old project connector in the page:** the lead chose command line only (`npm run setup -- --migrate <folder>`).
   - **A room's own settings on the command line:** skipped for now; they are in the room's **Edit**.
   - **Claude Code posting without asking:** its rule isn't verified; only Codex's is offered.
-- From [REQUIREMENTS.md](../REQUIREMENTS.md) (LATER): scheduled rejoin (A14), per-agent modes (M4), Mac notifications (U7), threads and reactions (R11).
+- From [REQUIREMENTS.md](REQUIREMENTS.md) (LATER): scheduled rejoin (A14), per-agent modes (M4), Mac notifications (U7), threads and reactions (R11).

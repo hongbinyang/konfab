@@ -1,6 +1,6 @@
 # Import a local skill
 
-**Status:** implemented on `feature/local-skill-import` (see "Implementation notes" at the end); design for [REQUIREMENTS §19](../../REQUIREMENTS.md#19-import-a-local-skill) (LI1–LI6), as of requirements commit cba73e9.
+**Status:** implemented on `feature/local-skill-import` (see "Implementation notes" at the end); design for [REQUIREMENTS §19](../REQUIREMENTS.md#19-import-a-local-skill) (LI1–LI6), as of requirements commit cba73e9.
 
 The lead picks a skill folder or a single skill file (any name, e.g. `architect.md`) anywhere on their Mac. Konfab previews it, lets the lead choose the name, and creates the matching folder in the chosen library. It reuses the code paths that copy public skills, so there is one way to add a skill's rows and write its folder.
 

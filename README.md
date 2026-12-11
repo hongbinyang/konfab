@@ -71,7 +71,7 @@ Rooms, configuration and files are stored locally in `~/.konfab/`. Agent tokens 
 
 - [User guide](docs/user-guide.md) — setup, everyday use and troubleshooting
 - [Skills](docs/skills.md) — create, assign and update skills
-- [Requirements](REQUIREMENTS.md) and [design](DESIGN.md) — what Konfab does and how it works
+- [Requirements](docs/REQUIREMENTS.md) and [design](docs/DESIGN.md) — what Konfab does and how it works
 - [Developer handoff](docs/developer-handoff.md) and [contributing rules](AGENTS.md) — code map and workflow
 
 To develop Konfab, run `npm run check`. For page changes, install Chromium with `npx playwright install chromium` and run `npm run check:full`. See the [test plan](docs/test-plan.md).

@@ -1,6 +1,6 @@
 # Feature design notes
 
-These notes record design intent for each feature. **Status** lines say whether a note is current or historical; proposal and review language inside older notes may be historical. Check the current code and tests before relying on an implementation detail. For the overall architecture see [DESIGN.md](../../DESIGN.md); for the code map and workflow see the [developer handoff](../developer-handoff.md).
+These notes record design intent for each feature. **Status** lines say whether a note is current or historical; proposal and review language inside older notes may be historical. Check the current code and tests before relying on an implementation detail. For the overall architecture see [DESIGN.md](../DESIGN.md); for the code map and workflow see the [developer handoff](../developer-handoff.md).
 
 | Area               | Notes                                                                                                                                                                                                                                                                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
