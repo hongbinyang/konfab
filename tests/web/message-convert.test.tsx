@@ -105,6 +105,7 @@ describe("the message editor's text", () => {
     expect(shownFormatted).toBeGreaterThan(50);
   });
 
+  // 1,500 random documents: about 2 s here, over 5 s on CI machines.
   it("keeps every format of ordinary words, lists and quotes", () => {
     const source = random(11);
     const words = ["alpha", "beta two", "é", "日本", "@codex", "end.", "a, b"];
@@ -148,7 +149,7 @@ describe("the message editor's text", () => {
       expect(compare(doc), text).toBe("same");
       expect(toText(fromText(text))).toBe(text);
     }
-  });
+  }, 30_000);
 
   it("notices formats that would be lost next to punctuation, and removing them never changes the text", () => {
     const source = random(13);

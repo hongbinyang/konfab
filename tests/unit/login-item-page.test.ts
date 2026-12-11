@@ -2,6 +2,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -154,9 +155,11 @@ describe("start at login from the page", () => {
     ["changed", (item) => writeFileSync(item.path, `${EARLIER}\n`)],
     [
       "replaced",
+      // A new file moved over it, as editors do. Removing and writing again
+      // can get the same inode back on Linux.
       (item) => {
-        rmSync(item.path);
-        writeFileSync(item.path, EARLIER);
+        writeFileSync(`${item.path}.new`, EARLIER);
+        renameSync(`${item.path}.new`, item.path);
       },
     ],
     [

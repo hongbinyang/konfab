@@ -3,6 +3,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -533,7 +534,8 @@ describe("the settings routes", () => {
   });
 
   it("takes another command only in its own steps, for exactly the file that was looked at", async () => {
-    const path = "/usr/bin/true";
+    // Resolved: on some Linux systems /usr/bin/true is a link to another file.
+    const path = realpathSync("/usr/bin/true");
     const look = (
       await call("POST", "/api/settings/codex-command/look", { path })
     ).json();

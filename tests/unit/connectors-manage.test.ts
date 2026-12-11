@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -207,9 +208,10 @@ describe("connectors in the page", () => {
     [
       "the file was replaced by another",
       () => {
-        const text = readFileSync(codexFile(), "utf8");
-        rmSync(codexFile());
-        writeFileSync(codexFile(), text);
+        // Moved over it, as editors do. Removing and writing again can get
+        // the same inode back on Linux.
+        writeFileSync(`${codexFile()}.new`, readFileSync(codexFile(), "utf8"));
+        renameSync(`${codexFile()}.new`, codexFile());
       },
     ],
     [
