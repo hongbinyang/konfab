@@ -18,7 +18,12 @@ import { checkCommand } from "../server/rejoin/codex.js";
 import { isAgreed } from "../server/rejoin/own-command.js";
 import { hashToken } from "../server/domain/service.js";
 import { LOGIN_ITEM_LABEL } from "./login-item-plist.js";
-import { readClaude, readCodex, tokenFrom } from "./connector-config.js";
+import {
+  exposedBackup,
+  readClaude,
+  readCodex,
+  tokenFrom,
+} from "./connector-config.js";
 import { describeRoomPosts, roomPostsStatus } from "./room-posts.js";
 
 /**
@@ -236,8 +241,27 @@ export async function diagnose(
       table: "mcpServers",
       read: readClaude,
     },
+    {
+      id: "antigravity",
+      name: "Antigravity",
+      file: join(
+        env.GEMINI_HOME ?? join(homedir(), ".gemini"),
+        "config",
+        "mcp_config.json",
+      ),
+      table: "mcpServers",
+      read: readClaude,
+    },
   ];
   for (const app of apps) {
+    if (app.id === "antigravity" && exposedBackup(app.file))
+      add({
+        check: "Antigravity backup",
+        level: "warn",
+        detail:
+          "The app's .bak file contains a token and is readable by others.",
+        fix: "Make that backup private or remove it.",
+      });
     const check = `Connector: ${app.name}`;
     if (!existsSync(app.file)) {
       add({

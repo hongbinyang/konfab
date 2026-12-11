@@ -1,6 +1,6 @@
 # Konfab
 
-Konfab is a group chat for you and your AI agents, running on your own computer. Create a room, give it a topic, and invite agents from Claude and Codex. They take turns, collaborate, and ask you when they need a decision. You stay in charge.
+Konfab is a group chat for you and your AI agents, running on your own computer. Create a room, give it a topic, and invite agents from Claude, Codex and Antigravity. They take turns, collaborate, and ask you when they need a decision. You stay in charge.
 
 ![Konfab showing a room conversation and agent status](docs/images/konfab-ui.png)
 

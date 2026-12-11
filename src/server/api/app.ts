@@ -1970,7 +1970,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     const { id, agent } = rejoinParams.parse(request.params);
     const { app: name, can_open } = service.rejoin.beforePaste(id, agent);
     const opened =
-      can_open && options.openApp ? await options.openApp(name) : false;
+      can_open && name !== "antigravity" && options.openApp
+        ? await options.openApp(name)
+        : false;
     return { opened, here: service.rejoin.beforePaste(id, agent).here };
   });
   const stopAgents = z

@@ -117,7 +117,7 @@ export interface StopState {
 
 export interface RejoinState {
   /** Absent from older servers, which only know this one. */
-  app?: "codex" | "claude";
+  app?: "codex" | "claude" | "antigravity";
   resting?: number;
   offer:
     | "ready"

@@ -309,7 +309,12 @@ export function settingsRoutes(
         .object({ app: appId, add: z.boolean(), hash: z.string().length(64) })
         .strict()
         .parse(request.body);
-      const name = body.app === "codex" ? "Codex" : "Claude";
+      const name =
+        body.app === "codex"
+          ? "Codex"
+          : body.app === "claude"
+            ? "Claude"
+            : "Antigravity";
       // The whole list, so that an app that the defaults would bring back
       // stays away.
       const agents: Record<string, unknown> = { ...live.saved.agents };

@@ -136,8 +136,8 @@ export const SETTINGS: Setting[] = [
     ],
     [
       "claude_watcher",
-      "Wake Claude agents",
-      "Asks Claude agents, when they join, to start one small background command that wakes them",
+      "Wake Claude and Antigravity agents",
+      "Asks watched agents, when they join, to start one small background command that wakes them",
       on,
       "next_join",
     ],

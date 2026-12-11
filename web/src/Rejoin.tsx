@@ -29,10 +29,12 @@ export const CANCEL_HELP = {
     "Cancel closes Konfab's request. It can't take back the prompt in Codex: that may still start a short turn, which will be told to end.",
   claude:
     "Cancel closes Konfab's request. It can't take back the wake-up: that may still start a short turn, which will be told to end.",
+  antigravity:
+    "Cancel closes Konfab's request. It can't take back the wake-up: that may still start a short turn, which will be told to end.",
 };
 export const PASTE_WARNING =
   "It may still come back by itself. Pasting this then replaces its new session: a lock it holds is released and a running turn is queued again.";
-const NAME = { codex: "Codex", claude: "Claude" };
+const NAME = { codex: "Codex", claude: "Claude", antigravity: "Antigravity" };
 const SLOW_MS = 20_000;
 const appOf = (rejoin: RejoinState) => rejoin.app ?? "codex";
 const AWAY = [
@@ -59,6 +61,8 @@ const READY = {
     "Experimental. Asks Codex to bring its conversation back; uses its allowance.",
   claude:
     "Experimental. Wakes its conversation in Claude; uses its allowance. After Stop in Claude it may hold back.",
+  antigravity:
+    "Experimental. Wakes its conversation in Antigravity; uses its allowance. After Stop it may hold back.",
 };
 
 /** What has become of the lead's request, in words. */
@@ -69,7 +73,7 @@ export function rejoinText(rejoin: RejoinState): string | null {
   if (asked.state === "closed") {
     if (asked.declined)
       return `It says it was stopped in ${NAME[app]}, so it didn't come back. Paste the rejoin prompt there.`;
-    return app === "claude"
+    return app !== "codex"
       ? asked.refused
         ? "Its watcher didn't take it; nothing was sent."
         : "Rejoin closed. A wake-up may still come; it can start a short turn, but can't rejoin."
@@ -99,7 +103,7 @@ export function rejoinHint(rejoin: RejoinState): string | null {
     : "";
   return appOf(rejoin) === "codex"
     ? `If Codex shows “Queue paused”, press Resume there.${more}`
-    : `If you pressed Stop in Claude, it may hold back: paste the prompt there.${more}`;
+    : `If you pressed Stop in ${NAME[appOf(rejoin)]}, it may hold back: paste the prompt there.${more}`;
 }
 
 /** Whether the card has these controls, which then have the prompts. */
@@ -324,7 +328,7 @@ export function RejoinControls({
             <OpenApp
               roomId={roomId}
               agent={agent}
-              copy={app === "claude" || !rejoin.can_open}
+              copy={app !== "codex" || !rejoin.can_open}
               primary={slow}
               act={act}
             />

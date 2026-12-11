@@ -62,6 +62,19 @@ const agent = (
 });
 
 describe("asking an agent to rejoin", () => {
+  it("names the third app in watcher guidance", () => {
+    expect(
+      rejoinHint(rejoin({ app: "antigravity", request: asked() })),
+    ).toContain("Antigravity");
+    expect(
+      rejoinText(
+        rejoin({
+          app: "antigravity",
+          request: asked({ state: "closed", refused: true }),
+        }),
+      ),
+    ).toContain("watcher");
+  });
   let calls: { url: string; method: string; body: unknown }[];
   const act = async (action: () => Promise<unknown>) => {
     await action();

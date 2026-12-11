@@ -48,7 +48,7 @@ type View = {
   /** Absent from older servers. Never a token or a file's contents. */
   connectors?: {
     apps: {
-      id: "codex" | "claude";
+      id: "codex" | "claude" | "antigravity";
       name: string;
       in_config: boolean;
       state:
@@ -133,8 +133,8 @@ type Section = (typeof SECTIONS)[number]["id"];
 /** Said before it is done; nothing is saved without a yes. */
 export const QUESTIONS: Record<string, { on: string; off?: string }> = {
   "rejoin.claude_watcher": {
-    on: "Claude agents are then asked, when they join, to start one small background command that wakes them. Claude may ask you to allow it. Each agent takes part from its next join: paste its rejoin prompt once. Turn it on?",
-    off: "Open requests to Claude agents are closed. Commands that wait now rest and wake nobody; one that was told a moment ago can still start a short turn. Turned on again, each agent needs a join. Turn it off?",
+    on: "Claude and Antigravity agents are then asked, when they join, to start one small background command that wakes them. The app may ask you to allow it. Each agent takes part from its next join: paste its rejoin prompt once. Turn it on?",
+    off: "Open requests to watched agents are closed. Commands that wait now rest and wake nobody; one that was told a moment ago can still start a short turn. Turned on again, each agent needs a join. Turn it off?",
   },
   "rejoin.enabled": {
     on: "",
@@ -850,7 +850,10 @@ const STATES = {
 } as const;
 
 type Operation =
-  | { kind: "setup" | "token" | "undo"; app: "codex" | "claude" }
+  | {
+      kind: "setup" | "token" | "undo";
+      app: "codex" | "claude" | "antigravity";
+    }
   | { kind: "posts"; on: boolean };
 type ConnectorPreview = {
   id: string;
@@ -910,7 +913,11 @@ function ConnectorsPart({
       // Refused: the preview is old; it is shown again from the start.
       if (done === null) setPreview(null);
     });
-  const inConfig = (app: "codex" | "claude", add: boolean, name: string) => {
+  const inConfig = (
+    app: "codex" | "claude" | "antigravity",
+    add: boolean,
+    name: string,
+  ) => {
     if (
       !add &&
       !window.confirm(

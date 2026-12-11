@@ -72,6 +72,7 @@ describe("connectors in the page", () => {
       paths: connectorPaths(home, {
         CODEX_HOME: join(root, "codex"),
         CLAUDE_CONFIG_DIR: join(root, "claude"),
+        GEMINI_HOME: join(root, "gemini"),
       }),
       facts: { ...facts },
       service,
@@ -84,6 +85,33 @@ describe("connectors in the page", () => {
   afterEach(() => {
     db.close();
     rmSync(root, { recursive: true, force: true });
+  });
+
+  it("sets up the third app without disturbing other servers and keeps its valid token", async () => {
+    const gemini = join(root, "gemini");
+    mkdirSync(join(gemini, "antigravity"), { recursive: true });
+    mkdirSync(join(gemini, "config"), { recursive: true });
+    const file = join(gemini, "config", "mcp_config.json");
+    writeFileSync(`${file}.bak`, "kfb_synthetic", { mode: 0o644 });
+    writeFileSync(
+      file,
+      JSON.stringify({ mcpServers: { other: { command: "other" } } }),
+    );
+    service.ensureAgent("antigravity", "Antigravity");
+    expect(
+      connectors.preview({ kind: "setup", app: "antigravity" }).notes.join(" "),
+    ).toMatch(/readable by others/);
+    await run({ kind: "setup", app: "antigravity" });
+    const first = readClaude(readFileSync(file, "utf8"));
+    const token = tokenFrom(first, "mcpServers");
+    expect(service.authenticateAgent(token!)).toBe("antigravity");
+    expect((first.mcpServers as Record<string, unknown>).other).toEqual({
+      command: "other",
+    });
+    await run({ kind: "setup", app: "antigravity" });
+    expect(
+      tokenFrom(readClaude(readFileSync(file, "utf8")), "mcpServers"),
+    ).toBe(token);
   });
 
   it("says each app's state, without writing anything", async () => {

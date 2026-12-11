@@ -82,7 +82,7 @@ test(
 
     await settings.getByRole("button", { name: "Rejoin" }).click();
     const watcher = settings.getByRole("switch", {
-      name: "Wake Claude agents",
+      name: "Wake Claude and Antigravity agents",
     });
     await expect(watcher).not.toBeChecked();
     let asked = "";

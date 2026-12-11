@@ -1,4 +1,5 @@
 import { parse, patch } from "@decimalturn/toml-patch";
+import { lstatSync, readFileSync } from "node:fs";
 
 type Entry = {
   command: string;
@@ -7,6 +8,21 @@ type Entry = {
   tool_timeout_sec?: number;
 };
 type Map = Record<string, unknown>;
+
+/** Detect an exposed app-created backup without returning its contents. */
+export function exposedBackup(path: string): boolean {
+  try {
+    const backup = `${path}.bak`;
+    const info = lstatSync(backup);
+    return (
+      info.isFile() &&
+      (info.mode & 0o077) !== 0 &&
+      readFileSync(backup, "utf8").includes("kfb_")
+    );
+  } catch {
+    return false;
+  }
+}
 
 function object(value: unknown, field: string): Map {
   if (value === undefined) return {};
@@ -19,7 +35,7 @@ export function readCodex(text: string): Map {
   return object(parse(text), "configuration");
 }
 export function readClaude(text: string): Map {
-  return object(JSON.parse(text), "configuration");
+  return object(JSON.parse(text.trim() || "{}"), "configuration");
 }
 export function tokenFrom(config: Map, table: string): string | undefined {
   const servers = object(config[table], table);

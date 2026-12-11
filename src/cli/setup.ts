@@ -16,7 +16,12 @@ import {
 } from "../server/config.js";
 import { generateToken } from "../server/domain/service.js";
 import { createRuntime } from "../server/runtime.js";
-import { readClaude, readCodex, tokenFrom } from "./connector-config.js";
+import {
+  exposedBackup,
+  readClaude,
+  readCodex,
+  tokenFrom,
+} from "./connector-config.js";
 import {
   installConnectors,
   migrateProject,
@@ -94,9 +99,18 @@ if (args.includes("--telegram")) {
     claude: process.env.CLAUDE_CONFIG_DIR
       ? join(process.env.CLAUDE_CONFIG_DIR, ".claude.json")
       : join(homedir(), ".claude.json"),
+    antigravity: join(
+      process.env.GEMINI_HOME ?? join(homedir(), ".gemini"),
+      "config",
+      "mcp_config.json",
+    ),
     journal: join(home, "connector-setup-journal.json"),
   };
   const bridge = resolve(import.meta.dirname, "../bridge/index.js");
+  if ("antigravity" in config.agents && exposedBackup(paths.antigravity))
+    console.warn(
+      "Antigravity's .bak file contains a token and is readable by others; make it private or remove it.",
+    );
   const nodePath =
     (process.env.PATH ?? "")
       .split(delimiter)
@@ -138,14 +152,21 @@ if (args.includes("--telegram")) {
         recover(paths.journal, service, {
           [paths.codex]: paths.codex,
           [paths.claude]: paths.claude,
+          [paths.antigravity]: paths.antigravity,
         });
-      const candidates: Record<string, string[]> = { codex: [], claude: [] };
-      for (const id of ["claude", "codex"] as const) {
+      const candidates: Record<string, string[]> = {
+        codex: [],
+        claude: [],
+        antigravity: [],
+      };
+      for (const id of ["claude", "codex", "antigravity"] as const) {
         if (manual) continue;
         const file = snapshot(paths[id]);
         if (file.contents === null) continue;
         const parsed =
-          id === "codex" ? readCodex(file.contents) : readClaude(file.contents);
+          id === "codex"
+            ? readCodex(file.contents)
+            : readClaude(file.contents || "{}");
         const token = tokenFrom(
           parsed,
           id === "codex" ? "mcp_servers" : "mcpServers",
@@ -156,7 +177,7 @@ if (args.includes("--telegram")) {
       if (existsSync(snippets)) {
         const text = readFileSync(snippets, "utf8");
         for (const match of text.matchAll(
-          /## (codex|claude)\s+```(toml|json)\s+([\s\S]*?)```/g,
+          /## (codex|claude|antigravity)\s+```(toml|json)\s+([\s\S]*?)```/g,
         )) {
           try {
             const id = match[1]!;
@@ -181,9 +202,12 @@ if (args.includes("--telegram")) {
         claude:
           existsSync(paths.claude) ||
           existsSync(join(dirname(paths.claude), ".claude")),
+        antigravity: existsSync(
+          join(dirname(dirname(paths.antigravity)), "antigravity"),
+        ),
       };
       const skipped: string[] = [];
-      for (const id of ["claude", "codex"] as const) {
+      for (const id of ["claude", "codex", "antigravity"] as const) {
         if (!(id in config.agents)) continue;
         if (!manual && !present[id]) {
           skipped.push(id);
@@ -207,7 +231,7 @@ if (args.includes("--telegram")) {
             const env = { KONFAB_URL: url, KONFAB_TOKEN: tokens[id] };
             return id === "codex"
               ? `## codex\n\n\`\`\`toml\n[mcp_servers.konfab]\ncommand = ${JSON.stringify(nodePath)}\nargs = [${JSON.stringify(bridge)}]\ntool_timeout_sec = 120\n\n[mcp_servers.konfab.env]\nKONFAB_URL = ${JSON.stringify(url)}\nKONFAB_TOKEN = ${JSON.stringify(tokens[id])}\n\`\`\`\n`
-              : `## claude\n\n\`\`\`json\n${JSON.stringify({ mcpServers: { konfab: { command: nodePath, args: [bridge], env } } }, null, 2)}\n\`\`\`\n`;
+              : `## ${id}\n\n\`\`\`json\n${JSON.stringify({ mcpServers: { konfab: { command: nodePath, args: [bridge], env } } }, null, 2)}\n\`\`\`\n`;
           });
           writeFileSync(
             snippets,

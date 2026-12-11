@@ -14,6 +14,7 @@ import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import {
   codexPostApproval,
+  exposedBackup,
   readClaude,
   readCodex,
   setCodexPostApproval,
@@ -57,13 +58,18 @@ export function stableNode(env: NodeJS.ProcessEnv = process.env): string {
   );
 }
 
-export type AppId = "codex" | "claude";
-export const APPS: AppId[] = ["codex", "claude"];
-const NAMES: Record<AppId, string> = { codex: "Codex", claude: "Claude Code" };
+export type AppId = "codex" | "claude" | "antigravity";
+export const APPS: AppId[] = ["codex", "claude", "antigravity"];
+const NAMES: Record<AppId, string> = {
+  codex: "Codex",
+  claude: "Claude Code",
+  antigravity: "Antigravity",
+};
 
 export type ConnectorPaths = {
   codex: string;
   claude: string;
+  antigravity: string;
   journal: string;
   roomPosts: string;
   changes: string;
@@ -78,6 +84,11 @@ export function connectorPaths(
     claude: env.CLAUDE_CONFIG_DIR
       ? join(env.CLAUDE_CONFIG_DIR, ".claude.json")
       : join(homedir(), ".claude.json"),
+    antigravity: join(
+      env.GEMINI_HOME ?? join(homedir(), ".gemini"),
+      "config",
+      "mcp_config.json",
+    ),
     journal: join(home, "connector-setup-journal.json"),
     roomPosts: join(home, "client-settings.json"),
     changes: join(home, "connector-changes.json"),
@@ -204,6 +215,8 @@ const read = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
 
 function installed(id: AppId, paths: ConnectorPaths): boolean {
+  if (id === "antigravity")
+    return existsSync(join(dirname(dirname(paths.antigravity)), "antigravity"));
   return id === "codex"
     ? existsSync(dirname(paths.codex))
     : existsSync(paths.claude) ||
@@ -447,6 +460,10 @@ export class Connectors {
       if (!said.length) said.push("nothing changes");
       touch(path, said);
       notes.push(`Restart ${NAMES[id]} afterwards to use it.`);
+      if (id === "antigravity" && exposedBackup(path))
+        notes.push(
+          "The app's .bak file contains a token and is readable by others; make it private or remove it.",
+        );
       if (id === "claude")
         notes.push(
           "Best done while Claude Code is closed: it writes this file often.",
@@ -551,6 +568,7 @@ export class Connectors {
         paths: {
           codex: context.paths.codex,
           claude: context.paths.claude,
+          antigravity: context.paths.antigravity,
           journal: context.paths.journal,
         },
         service: context.service,

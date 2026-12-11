@@ -73,7 +73,12 @@ export function recover(
 }
 
 export function installConnectors(options: {
-  paths: { codex: string; claude: string; journal: string };
+  paths: {
+    codex: string;
+    claude: string;
+    antigravity?: string;
+    journal: string;
+  };
   service: TokenService;
   db: Database;
   bridge: string;
@@ -90,9 +95,13 @@ export function installConnectors(options: {
   recover(paths.journal, service, {
     [paths.codex]: paths.codex,
     [paths.claude]: paths.claude,
+    ...(paths.antigravity ? { [paths.antigravity]: paths.antigravity } : {}),
   });
   const codex = snapshot(paths.codex);
   const claude = snapshot(paths.claude);
+  const antigravity = paths.antigravity
+    ? snapshot(paths.antigravity)
+    : undefined;
   const common = (token: string) => ({
     command: options.node,
     args: [options.bridge],
@@ -111,6 +120,14 @@ export function installConnectors(options: {
     writes.push({
       before: claude,
       after: configureClaude(claude.contents ?? "{}", common(tokens.claude)),
+    });
+  if (tokens.antigravity && antigravity)
+    writes.push({
+      before: antigravity,
+      after: configureClaude(
+        antigravity.contents || "{}",
+        common(tokens.antigravity),
+      ),
     });
   const changedWrites = writes.filter((w) => w.before.contents !== w.after);
   if (!changedWrites.length && !options.changed.length) return [];

@@ -74,7 +74,7 @@ export type Offer =
 
 export type RejoinView = {
   /** Which app the texts are about. */
-  app: "codex" | "claude";
+  app: "codex" | "claude" | "antigravity";
   /** Watchers of that conversation that have done their work. */
   resting: number;
   /** Whether the lead can ask now, or why not; null where it isn't shown. */
@@ -238,7 +238,7 @@ export class RejoinRequests {
     return Boolean(
       this.db
         .prepare(
-          `SELECT 1 FROM agents a WHERE a.id = ? AND (a.app_id = 'claude' OR EXISTS (
+          `SELECT 1 FROM agents a WHERE a.id = ? AND (a.app_id IN ('claude', 'antigravity') OR EXISTS (
              SELECT 1 FROM sessions s JOIN agents b ON b.id = s.agent_id
              WHERE b.app_id = a.app_id AND s.route = 'watch'))`,
         )
@@ -350,7 +350,11 @@ export class RejoinRequests {
       : undefined;
     const shown = Boolean(row && (asked || activeJoin || closed));
     const base: RejoinView = {
-      app: codex ? "codex" : "claude",
+      app: codex
+        ? "codex"
+        : this.appOf(agentId) === "antigravity"
+          ? "antigravity"
+          : "claude",
       resting: watcher?.resting ?? 0,
       offer: null,
       then: null,
@@ -407,14 +411,22 @@ export class RejoinRequests {
   /** Only for the two apps it is known for, whatever they are called. */
   private opensFor(agentId: string, codex: boolean): boolean {
     if (codex) return this.opens("codex");
-    return this.isWatched(agentId) && this.opens("claude");
+    return (
+      this.appOf(agentId) !== "antigravity" &&
+      this.isWatched(agentId) &&
+      this.opens("claude")
+    );
   }
 
   /** What the lead sees before a paste, at this moment. */
   beforePaste(
     roomId: number,
     agentId: string,
-  ): { app: "codex" | "claude"; can_open: boolean; here: boolean } {
+  ): {
+    app: "codex" | "claude" | "antigravity";
+    can_open: boolean;
+    here: boolean;
+  } {
     const view = this.view(roomId, agentId);
     return {
       app: view.app,
