@@ -108,7 +108,7 @@ const SECTIONS = [
     id: "connectors",
     name: "Connectors",
     about:
-      "How Codex and Claude Code reach Konfab. Each change is shown first, exactly; restart the app afterwards.",
+      "How agent apps reach Konfab. Each change is shown first, exactly; restart the app afterwards.",
   },
   {
     id: "approvals",

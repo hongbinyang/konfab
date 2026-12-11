@@ -1,6 +1,6 @@
 # Antigravity as a third app
 
-**Status:** proposed, 2026-12-11. The lead asked for Antigravity support after a trial (room messages 2859–2897). Nothing here is built yet.
+**Status:** built on a feature branch; watcher rejoin remains unverified pending real-app testing.
 
 ## Goal
 

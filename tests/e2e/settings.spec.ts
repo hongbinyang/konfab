@@ -35,6 +35,20 @@ test(
     await open.focus();
     await page.keyboard.press("Enter");
     const settings = page.getByRole("region", { name: "Settings" });
+    await settings.getByRole("button", { name: "Connectors" }).click();
+    const third = settings
+      .locator(".connector")
+      .filter({ hasText: "Antigravity" });
+    await third.getByRole("button", { name: "Add to Konfab" }).click();
+    await expect(
+      third.getByRole("button", { name: "Remove from Konfab" }),
+    ).toBeVisible();
+    page.once("dialog", (question) => void question.accept());
+    await third.getByRole("button", { name: "Remove from Konfab" }).click();
+    await expect(
+      third.getByRole("button", { name: "Add to Konfab" }),
+    ).toBeVisible();
+    await settings.getByRole("button", { name: "Phone notices" }).click();
     const away = settings.getByRole("textbox", { name: "Away after" });
     await expect(away).toHaveValue("10");
     await away.fill("0");

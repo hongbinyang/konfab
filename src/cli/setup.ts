@@ -17,7 +17,7 @@ import {
 import { generateToken } from "../server/domain/service.js";
 import { createRuntime } from "../server/runtime.js";
 import {
-  exposedBackup,
+  exposedConnector,
   readClaude,
   readCodex,
   tokenFrom,
@@ -100,16 +100,20 @@ if (args.includes("--telegram")) {
       ? join(process.env.CLAUDE_CONFIG_DIR, ".claude.json")
       : join(homedir(), ".claude.json"),
     antigravity: join(
-      process.env.GEMINI_HOME ?? join(homedir(), ".gemini"),
+      process.env.KONFAB_ANTIGRAVITY_HOME ?? join(homedir(), ".gemini"),
       "config",
       "mcp_config.json",
     ),
     journal: join(home, "connector-setup-journal.json"),
   };
   const bridge = resolve(import.meta.dirname, "../bridge/index.js");
-  if ("antigravity" in config.agents && exposedBackup(paths.antigravity))
+  if (
+    "antigravity" in config.agents &&
+    (exposedConnector(paths.antigravity) ||
+      exposedConnector(`${paths.antigravity}.bak`))
+  )
     console.warn(
-      "Antigravity's .bak file contains a token and is readable by others; make it private or remove it.",
+      "An Antigravity configuration or backup may expose a token; make it private or remove the backup.",
     );
   const nodePath =
     (process.env.PATH ?? "")
@@ -271,7 +275,7 @@ if (args.includes("--telegram")) {
           );
           for (const id of skipped)
             console.log(
-              `${id === "codex" ? "Codex" : "Claude Code"} not found (no ${id === "codex" ? dirname(paths.codex) : paths.claude}); its connector was not written. Start the app once and run setup again, or use \`npm run setup -- --manual\` for the entry to add by hand.`,
+              `${id === "codex" ? "Codex" : id === "claude" ? "Claude Code" : "Antigravity"} not found; its connector was not written. Start the app once and run setup again, or use \`npm run setup -- --manual\` for the entry to add by hand.`,
             );
           for (const backup of backups) console.log(`Secret backup: ${backup}`);
           console.log(

@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import {
   codexPostApproval,
-  exposedBackup,
+  exposedConnector,
   readClaude,
   readCodex,
   setCodexPostApproval,
@@ -85,7 +85,7 @@ export function connectorPaths(
       ? join(env.CLAUDE_CONFIG_DIR, ".claude.json")
       : join(homedir(), ".claude.json"),
     antigravity: join(
-      env.GEMINI_HOME ?? join(homedir(), ".gemini"),
+      env.KONFAB_ANTIGRAVITY_HOME ?? join(homedir(), ".gemini"),
       "config",
       "mcp_config.json",
     ),
@@ -460,9 +460,12 @@ export class Connectors {
       if (!said.length) said.push("nothing changes");
       touch(path, said);
       notes.push(`Restart ${NAMES[id]} afterwards to use it.`);
-      if (id === "antigravity" && exposedBackup(path))
+      if (
+        id === "antigravity" &&
+        (exposedConnector(path) || exposedConnector(`${path}.bak`))
+      )
         notes.push(
-          "The app's .bak file contains a token and is readable by others; make it private or remove it.",
+          "The app's configuration or backup may expose a token; make it private or remove the backup.",
         );
       if (id === "claude")
         notes.push(

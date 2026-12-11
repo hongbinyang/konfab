@@ -152,6 +152,67 @@ describe("getting started", () => {
     );
   });
 
+  it("sets up the optional third app only when configured and installed", () => {
+    const home = join(dir, "third-app");
+    const konfab = join(home, ".konfab");
+    const gemini = join(home, ".gemini");
+    const file = join(gemini, "config", "mcp_config.json");
+    mkdirSync(konfab, { recursive: true });
+    mkdirSync(join(gemini, "config"), { recursive: true });
+    writeFileSync(file, "");
+    const env = {
+      ...process.env,
+      HOME: home,
+      KONFAB_HOME: konfab,
+      CODEX_HOME: join(home, ".codex"),
+      CLAUDE_CONFIG_DIR: home,
+      KONFAB_ANTIGRAVITY_HOME: gemini,
+      KONFAB_ISOLATED: "1",
+    };
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, ["dist/cli/setup.js", ...args], {
+        env,
+        encoding: "utf8",
+      });
+    expect(run().status).toBe(0);
+    expect(readFileSync(file, "utf8")).toBe("");
+    writeFileSync(
+      join(konfab, "config.yaml"),
+      "agents:\n  antigravity:\n    display_name: Antigravity\n",
+    );
+    const skipped = run();
+    expect(skipped.status).toBe(0);
+    expect(skipped.stdout).toContain("Antigravity not found");
+    expect(readFileSync(file, "utf8")).toBe("");
+    mkdirSync(join(gemini, "antigravity"));
+    expect(run().status).toBe(0);
+    expect(
+      JSON.parse(readFileSync(file, "utf8")).mcpServers.konfab,
+    ).toBeDefined();
+    writeFileSync(`${file}.bak`, "kfb_synthetic", { mode: 0o644 });
+    const doctor = spawnSync(process.execPath, ["dist/cli/doctor.js"], {
+      env,
+      encoding: "utf8",
+    });
+    expect(doctor.stdout).toContain("Antigravity backup");
+    expect(doctor.stdout).toContain("Connector: Antigravity");
+    const manualHome = join(home, "manual");
+    mkdirSync(manualHome);
+    writeFileSync(
+      join(manualHome, "config.yaml"),
+      "agents:\n  antigravity:\n    display_name: Antigravity\n",
+    );
+    const manual = spawnSync(
+      process.execPath,
+      ["dist/cli/setup.js", "--manual"],
+      { env: { ...env, KONFAB_HOME: manualHome }, encoding: "utf8" },
+    );
+    expect(manual.status).toBe(0);
+    expect(readFileSync(join(manualHome, "app-setup.md"), "utf8")).toContain(
+      "## antigravity",
+    );
+  });
+
   it("Telegram setup needs a person at a terminal, and removing it needs nothing", () => {
     const env = {
       ...sentinelEnv,

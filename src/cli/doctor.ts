@@ -19,7 +19,7 @@ import { isAgreed } from "../server/rejoin/own-command.js";
 import { hashToken } from "../server/domain/service.js";
 import { LOGIN_ITEM_LABEL } from "./login-item-plist.js";
 import {
-  exposedBackup,
+  exposedConnector,
   readClaude,
   readCodex,
   tokenFrom,
@@ -245,7 +245,7 @@ export async function diagnose(
       id: "antigravity",
       name: "Antigravity",
       file: join(
-        env.GEMINI_HOME ?? join(homedir(), ".gemini"),
+        env.KONFAB_ANTIGRAVITY_HOME ?? join(homedir(), ".gemini"),
         "config",
         "mcp_config.json",
       ),
@@ -254,12 +254,14 @@ export async function diagnose(
     },
   ];
   for (const app of apps) {
-    if (app.id === "antigravity" && exposedBackup(app.file))
+    if (
+      app.id === "antigravity" &&
+      (exposedConnector(app.file) || exposedConnector(`${app.file}.bak`))
+    )
       add({
         check: "Antigravity backup",
         level: "warn",
-        detail:
-          "The app's .bak file contains a token and is readable by others.",
+        detail: "The app's configuration or backup may expose a token.",
         fix: "Make that backup private or remove it.",
       });
     const check = `Connector: ${app.name}`;

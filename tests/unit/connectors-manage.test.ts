@@ -72,7 +72,7 @@ describe("connectors in the page", () => {
       paths: connectorPaths(home, {
         CODEX_HOME: join(root, "codex"),
         CLAUDE_CONFIG_DIR: join(root, "claude"),
-        GEMINI_HOME: join(root, "gemini"),
+        KONFAB_ANTIGRAVITY_HOME: join(root, "gemini"),
       }),
       facts: { ...facts },
       service,
@@ -100,7 +100,7 @@ describe("connectors in the page", () => {
     service.ensureAgent("antigravity", "Antigravity");
     expect(
       connectors.preview({ kind: "setup", app: "antigravity" }).notes.join(" "),
-    ).toMatch(/readable by others/);
+    ).toMatch(/may expose a token/);
     await run({ kind: "setup", app: "antigravity" });
     const first = readClaude(readFileSync(file, "utf8"));
     const token = tokenFrom(first, "mcpServers");
@@ -108,10 +108,38 @@ describe("connectors in the page", () => {
     expect((first.mcpServers as Record<string, unknown>).other).toEqual({
       command: "other",
     });
+    rmSync(`${file}.bak`);
+    writeFileSync(
+      file,
+      JSON.stringify({
+        mcpServers: {
+          other: { command: "other" },
+          konfab: {
+            command: "/bin/sh",
+            args: ["tee"],
+            env: { KONFAB_TOKEN: token, KONFAB_TRIAL_LOG: "trial" },
+          },
+        },
+      }),
+      { mode: 0o644 },
+    );
+    chmodSync(file, 0o644);
+    expect(
+      connectors.preview({ kind: "setup", app: "antigravity" }).notes.join(" "),
+    ).toMatch(/may expose a token/);
     await run({ kind: "setup", app: "antigravity" });
     expect(
       tokenFrom(readClaude(readFileSync(file, "utf8")), "mcpServers"),
     ).toBe(token);
+    const rewritten = readClaude(readFileSync(file, "utf8"));
+    const entry = (
+      rewritten.mcpServers as Record<
+        string,
+        { command: string; env: Record<string, string> }
+      >
+    ).konfab!;
+    expect(entry.command).toBe(facts.node);
+    expect(entry.env).not.toHaveProperty("KONFAB_TRIAL_LOG");
   });
 
   it("says each app's state, without writing anything", async () => {

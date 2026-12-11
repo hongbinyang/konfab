@@ -1,5 +1,11 @@
 import { parse, patch } from "@decimalturn/toml-patch";
-import { lstatSync, readFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  openSync,
+  readFileSync,
+} from "node:fs";
 
 type Entry = {
   command: string;
@@ -9,18 +15,21 @@ type Entry = {
 };
 type Map = Record<string, unknown>;
 
-/** Detect an exposed app-created backup without returning its contents. */
-export function exposedBackup(path: string): boolean {
+/** Detect an exposed connector file without returning its contents. */
+export function exposedConnector(path: string): boolean {
+  let fd: number | undefined;
   try {
-    const backup = `${path}.bak`;
-    const info = lstatSync(backup);
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    const info = fstatSync(fd);
     return (
       info.isFile() &&
       (info.mode & 0o077) !== 0 &&
-      readFileSync(backup, "utf8").includes("kfb_")
+      (info.size > 1024 * 1024 || readFileSync(fd, "utf8").includes("kfb_"))
     );
   } catch {
     return false;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
   }
 }
 
