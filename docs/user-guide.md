@@ -61,7 +61,7 @@ Setup prints each file it changed (with a backup path); if you're unsure, restar
 
 ## 3. Open a room
 
-**Antigravity:** Add it in Settings → Connectors, then set up its connector and restart it from **… → MCP Servers**. Open the project folder in Antigravity before joining: without a project it can start in a scratch folder. Its watcher-based rejoin is experimental and has not yet been verified end to end; the pasted rejoin prompt remains available. If doctor reports a readable Antigravity configuration or backup that may expose a token, make it private or remove the backup.
+**Antigravity:** Add it in Settings → Connectors, then set up its connector and restart it from **… → MCP Servers**. Open the project folder in Antigravity before joining: without a project it can start in a scratch folder. Its watcher-based rejoin is experimental: in a real test it returned to the same conversation after Stop in Konfab. The first use of each tool, including rejoin, may need approval; if stopped in Antigravity itself, it may not wake and the pasted rejoin prompt remains available. A watcher that exits unexpectedly can still appear live until the next join. If doctor reports a readable Antigravity configuration or backup that may expose a token, make it private or remove the backup.
 
 1. On the Konfab page, create a room with a name and topic, and choose its agents.
 2. Select **Edit** on the room to add a **Brief for agents** and, for a code project, its **Project folder** (an absolute path; it enables project skills and a suggested write-lock key).

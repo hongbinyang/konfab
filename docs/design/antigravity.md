@@ -1,6 +1,6 @@
 # Antigravity as a third app
 
-**Status:** built on a feature branch (2026-12-11); watcher rejoin remains unverified pending real-app testing.
+**Status:** built on a feature branch (2026-12-11); real-app watcher testing completed with the limitations below.
 
 ## Goal
 
@@ -132,3 +132,7 @@ README, the user guide's setup section (including the working folder and, if nee
 - **By hand, with the lead:** the four steps in Order, then a few hours idle, which nothing above covers.
 
 Each step is its own commit for review. The trial's script and stand-in stay outside the repository and are removed at the end; the lead's trial entry is replaced by setup's own.
+
+## Real-app results (2026-12-11)
+
+Antigravity 2.39.0, Auto preset, branch bridge and the existing Konfab server: a watcher started without an approval card, read its ticket and reached Konfab. After Stop in Konfab, Rejoin woke the same conversation and it rejoined with a new watcher. The first `rejoin_room` call waited for tool approval. The agent kept waiting after its watcher was killed; Konfab still showed that dead watcher as live until the next join, so a rejoin in that interval could wait in vain. After Stop in Antigravity itself, the watcher ended but the app did not wake the conversation; the request remained waiting and the prompt was needed. The connector file stayed private across app restarts and joins; its older backup was unchanged. Branch page texts, a real watcher error, longer idle, sleep and allowance limits were not tested in the app.

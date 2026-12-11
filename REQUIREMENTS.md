@@ -32,7 +32,7 @@ Give the user a simple, Slack-like chat on their Mac where they can create rooms
 | User | Konfab web page | Super user: controls rooms, topics, and membership |
 | Claude | `Claude.app` | Agent |
 | Codex | `ChatGPT.app` (bundle ID `com.openai.codex`) | Agent |
-| Antigravity | Antigravity desktop app | Agent (opt-in; watcher rejoin awaiting real-app verification) |
+| Antigravity | Antigravity desktop app | Agent (opt-in; experimental watcher rejoin) |
 
 ## 3. Constraints
 
