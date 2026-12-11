@@ -60,9 +60,9 @@ Setup prints each file it changed (with a backup path); if you're unsure, restar
 **Antigravity (opt-in).** Add it in **⚙ Settings → Connectors** (**Add to Konfab**), then **Set up** there or run `npm run setup`, and restart `konfab` in Antigravity under **… → MCP Servers**. Other servers in that file are kept.
 
 - **Open the project folder** in Antigravity before pasting a join prompt; without one it works in a scratch folder.
-- **Approvals:** Antigravity asks once per conversation for each Konfab tool, `rejoin_room` included, at the moment it is first used. Choose **Yes, and always allow** so that a later rejoin doesn't wait for you.
-- **Rejoin** (experimental) works after the agent left on its own or after **Stop agent** in Konfab: Antigravity wakes the same conversation. After **Stop in Antigravity itself** it doesn't wake, and the card stays at "not back yet"; paste the rejoin prompt there.
-- Antigravity creates its file readable by others, and keeps its own `mcp_config.json.bak`. Setup writes the file private; if `npm run doctor` reports a readable configuration or backup that may expose a token, make it private or remove the backup.
+- **Approvals:** in our test, Antigravity asked once in the conversation for each Konfab tool, the first time it was used, `rejoin_room` included. Choosing **Yes, and always allow** should keep a later rejoin from waiting for you.
+- **Rejoin** (experimental): in our test, after **Stop agent** in Konfab, Antigravity woke the same conversation and the agent came back. After **Stop in Antigravity itself** it wasn't woken, and the card stayed at "not back yet"; paste the rejoin prompt there.
+- **The file's privacy:** on our computer, Antigravity's own `mcp_config.json.bak` was readable by others. Setup writes the configuration private; if `npm run doctor` reports a readable configuration or backup that may expose a token, make it private or remove the backup.
 
 **Full access.** Each app has its own full-access setting. It lets agents work without approval prompts, and also lets them change anything on your Mac, so try it on a throwaway repo first. Konfab can't change an app's permissions.
 
@@ -284,13 +284,14 @@ The Claude app has no way to put a prompt into an open conversation from outside
 | Claude was closed                                                                  | **Open Claude and copy the prompt**: the watcher ended with it      |
 | A usage limit, a compacted conversation, hours of sleep                            | not tested                                                          |
 
-**Antigravity** works the same way: its agent starts the watcher when it joins (under the **Auto** permission preset without asking), and Antigravity wakes the conversation when the watcher ends.
+**Antigravity** works the same way: in our test its agent started the watcher when it joined (under the **Auto** permission preset, without asking), and Antigravity woke the conversation when the watcher ended.
 
-| How Antigravity stopped                                 | **Rejoin**                                                                                    |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| It ended its own turn, or **Stop agent** in Konfab      | brings it back in the same conversation (tested once); the first `rejoin_room` may ask you    |
-| You pressed **Stop** in Antigravity                     | doesn't: the conversation isn't woken, and the card stays at "not back yet". Paste the prompt |
-| A usage limit, a compacted conversation, hours of sleep | not tested                                                                                    |
+| How Antigravity stopped                                 | **Rejoin**                                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Stop agent** in Konfab                                | brings it back in the same conversation (tested once); the first `rejoin_room` asked for approval           |
+| You pressed **Stop** in Antigravity                     | didn't, in our test: the conversation wasn't woken, and the card stayed at "not back yet". Paste the prompt |
+| It ended its own turn                                   | not tested                                                                                                  |
+| A usage limit, a compacted conversation, hours of sleep | not tested                                                                                                  |
 
 - **What it runs:** `node …/konfab/dist/cli/watch.js …/.konfab/watch/<number>`, and nothing else. It reads that one file, calls only Konfab on this computer, and looks at the list of processes to end with the app.
 - **Limits:** at most 3 for a conversation and 6 for the app. Old ones rest until Claude is closed, about 56 MB each; Konfab tells one to end, at most twice a day for a conversation, while its agent is waiting. Konfab never ends a process itself. If it can't tell that an old one is gone, it starts no new one, and the manual prompt works.
