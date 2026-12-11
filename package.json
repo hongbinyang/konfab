@@ -9,7 +9,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "node scripts/check-deps.mjs && tsc -p tsconfig.build.json && node scripts/copy-skill-assets.mjs && vite build",
+    "build": "node scripts/check-deps.mjs && tsc -p tsconfig.build.json && node scripts/copy-skill-assets.mjs && vite build web",
     "start": "npm run build && node dist/server/index.js",
     "quickstart": "node scripts/quickstart.mjs",
     "doctor": "node scripts/doctor.mjs",
@@ -18,14 +18,14 @@
     "login-link": "npm run build --silent && node dist/cli/login-link.js",
     "login-item": "npm run build --silent && node dist/cli/login-item.js",
     "upgrade-check": "npm run build --silent && node dist/cli/upgrade-check.js",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "lint": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ .",
     "format": "prettier --write .",
     "format:check": "prettier --check --cache --cache-strategy content .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:smoke": "npm run build && vitest run --config vitest.smoke.config.ts",
+    "test:smoke": "npm run build && vitest run --config tests/smoke/vitest.config.ts",
     "test:e2e": "npm run build && playwright test",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:smoke",
     "check:full": "npm run check && playwright test"
