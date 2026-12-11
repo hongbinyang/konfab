@@ -51,17 +51,35 @@ The design of [Rejoin for Claude agents](rejoin-claude.md) applies unchanged: `j
 - **File:** `~/.gemini/config/mcp_config.json`, table `mcpServers`, written with the Claude Code code (same JSON shape), with every other entry kept, a backup, and mode 0600. Konfab's undo works as for the others.
 - **Installed** when `~/.gemini/antigravity` exists (the app makes it on first start).
 - **`npm run setup`** issues its token when `antigravity` is in `config.yaml`'s agents, as for the other two; `--manual` writes its entry to `~/.konfab/app-setup.md`.
-- **New installs:** `config.yaml`'s starting agents stay Claude and Codex; the guide shows the two lines that add Antigravity. Adding it to the start would give every new user a token for an app most don't have.
+- **New installs:** `config.yaml`'s starting agents stay Claude and Codex. Antigravity is added in **Settings → Apps** (`POST /api/settings/apps`, which today knows only the two) or with two lines in `config.yaml`. Adding it to the start would give every new user a token for an app most don't have.
 - **Doctor** checks the entry like the others.
 - **Bring to front** (`opens`) stays for Codex and Claude Code only; the card's other texts are the watcher ones, with the app's name.
 
-### 4. The working folder
+### 4. Existing configuration and token
+
+Assumed from the code, to be covered by tests:
+
+- **Other entries stay.** The lead's file has nine other servers (Google Cloud ones, `chrome-devtools-mcp` …). Only `mcpServers.konfab` is written; key order and every other entry are kept. A file that isn't JSON, or whose `mcpServers` isn't an object, is left alone with an error, as for Claude Code.
+- **An empty file** (the app ships one of 0 bytes) counts as `{}`.
+- **The token is kept.** Setup reads the token in an existing `konfab` entry and keeps it when it authenticates as `antigravity`; it issues a new one only with `--rotate`, or when there is none. So the lead's trial entry becomes setup's own without a new token. Its `/bin/sh … tee` wrapper and `KONFAB_TRIAL_LOG` are replaced by the standard `command`, `args` and `env`.
+- **Codex's and Claude Code's tokens and files** aren't read or written for Antigravity.
+- **Undo** puts back the file as it was before Konfab's last write, as for the others.
+
+### 5. Page texts
+
+The rejoin card and the setting name Claude where they mean "the app woken by a watcher":
+
+- `RejoinView.app` becomes the agent's app (`codex`, `claude` or `antigravity`), not "Codex or else Claude"; `web/src/Rejoin.tsx` takes the name from a map of three, and its watcher sentences ("After Stop in Claude…", "they end when Claude is closed") use that name.
+- The setting **Wake Claude agents** becomes **Wake Claude and Antigravity agents**, with its description to match.
+- `src/server/api/settings.ts` and `web/src/Settings.tsx` know three apps.
+
+### 6. The working folder
 
 Antigravity has no folder from where it was started. The guide says to open the project's folder (or the conversation's project) before pasting the join prompt. Konfab doesn't add anything to the prompt for it.
 
-### 5. Docs
+### 7. Docs
 
-README, the user guide's setup section, REQUIREMENTS (the three apps), and this note's status.
+README, the user guide's setup section (including the working folder and, if needed, the sandbox allow), REQUIREMENTS (the three apps), and this note's status.
 
 ## Order
 
@@ -70,7 +88,17 @@ README, the user guide's setup section, REQUIREMENTS (the three apps), and this 
    2. does the agent start it by itself, and does it ask (sandbox, approval)?
    3. **Rejoin** after the agent ended its turn: does it come back in the same conversation?
    4. **Rejoin** after the app's own **Stop**: does it stay out and say so?
-2. **Setup and connectors** (section 3), with tests like the Claude Code ones.
-3. **Docs** (sections 4 and 5), with the test's answer to (a), (b) or (c).
+2. **Setup, connectors and texts** (sections 3–5).
+3. **Docs** (sections 6 and 7), with the test's answer to (a), (b) or (c).
+
+## Tests
+
+- **Bridge, unit:** `antigravity-client` with a UUID gives `X-Konfab-Watched-Conversation`; without one, with a malformed one, or with the key under another client, nothing. Codex and Claude Code unchanged.
+- **Server, unit:** a join with a watched conversation from an `antigravity` agent gets a watcher; its rejoin view says `antigravity` and can't open the app.
+- **Connector config, unit:** written into a file with other servers, they stay byte for byte as JSON values; an empty file; a file that isn't JSON is refused; an existing token is kept; undo.
+- **Setup, smoke:** with a throwaway home, `antigravity` in the agents gives a token and an entry; not in the agents, nothing; `--manual` and `--rotate`.
+- **Doctor:** reports the entry as for the others.
+- **Page:** the Apps setting adds and removes Antigravity; the rejoin card's texts name it.
+- **By hand, with the lead:** the four steps in Order, then a few hours idle, which nothing above covers.
 
 Each step is its own commit for review. The trial's script and stand-in stay outside the repository and are removed at the end; the lead's trial entry is replaced by setup's own.
