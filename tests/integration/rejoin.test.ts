@@ -182,6 +182,25 @@ describe("rejoin over the page and the connector", () => {
         ["claude-code", HERE.toUpperCase(), undefined, []],
         ["claude-code", "x\r\nX-Other: 1", undefined, []],
         ["claude-code", undefined, { threadId: HERE }, []],
+        [
+          "antigravity-client",
+          undefined,
+          { "antigravity.google/conversation_id": HERE },
+          ["X-Konfab-Watched-Conversation"],
+        ],
+        [
+          "antigravity-client",
+          undefined,
+          { "antigravity.google/conversation_id": HERE.toUpperCase() },
+          [],
+        ],
+        ["antigravity-client", undefined, {}, []],
+        [
+          "another",
+          undefined,
+          { "antigravity.google/conversation_id": HERE },
+          [],
+        ],
         ["another", HERE, { threadId: HERE }, []],
         [
           "codex-mcp-client",

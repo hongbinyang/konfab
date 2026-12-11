@@ -302,6 +302,13 @@ export function createBridgeServer(options: BridgeOptions): McpServer {
     // This app names it in the connector's own environment.
     if (client === "claude-code")
       return full(options.conversation, "X-Konfab-Watched-Conversation");
+    if (client === "antigravity-client")
+      return full(
+        (meta as Record<string, unknown> | undefined)?.[
+          "antigravity.google/conversation_id"
+        ],
+        "X-Konfab-Watched-Conversation",
+      );
     return undefined;
   };
 
