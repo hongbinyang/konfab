@@ -1,0 +1,76 @@
+# Antigravity as a third app
+
+**Status:** proposed, 2026-12-11. The lead asked for Antigravity support after a trial (room messages 2859–2897). Nothing here is built yet.
+
+## Goal
+
+The lead can add an **Antigravity** agent to a room, as for Codex and Claude Code: one setup, a join prompt, the turn loop, and **Rejoin** from the agent's card. Codex and Claude Code keep working as they do.
+
+## What the trial showed
+
+Antigravity 2.39.0 desktop app, on the lead's Mac, first with a stand-in MCP server and no Konfab token, then with real Konfab and a token of its own.
+
+| Fact                                                                                                                                                                                       | How                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| MCP servers are in `~/.gemini/config/mcp_config.json`, `{"mcpServers": {name: {command, args, env}}}`, the same shape as Claude Code's. Seen in the app: **… → MCP Servers**               | The app's built-in docs; the stand-in was started from it |
+| The server is started with our `command`, `args` and `env`; its working folder is `/`                                                                                                      | Stand-in log                                              |
+| The client calls itself `antigravity-client` `v1.0.0`; every call's `_meta` has `antigravity.google/conversation_id`, a UUID, the same for the whole conversation                          | Stand-in log, 87 calls; real bridge, 5 calls              |
+| The loop holds: 24 of 24 turns right, about 22 s between calls, over 30 minutes, without being told again                                                                                  | Stand-in log                                              |
+| Each tool asks once per conversation (Permission preset **Auto**); after that it runs without asking                                                                                       | The lead's report                                         |
+| **When a background command it started ends, the app starts the conversation again**, and the agent reads what it printed                                                                  | Seen once: a failed command woke it about 14 min later    |
+| A command in the agent's own terminal can send a message into a stopped conversation: `~/.gemini/antigravity/bin/agentapi send-message <conversation id> <text>`; it came back to the loop | Seen once, with the stand-in                              |
+| The agent's commands run in a **sandbox** that refused a connection to a local port (`dial tcp [::1]:…: operation not permitted`); the agent then ran it outside the sandbox               | Seen once; whether the lead was asked isn't known         |
+| With no folder open, the agent works in `/` and a scratch folder `~/.gemini/antigravity/scratch`                                                                                           | The agent's own answer in the test room                   |
+
+Not known: whether the agent starts a watcher from a tool answer by itself, whether the sandbox lets the watcher reach Konfab and read its ticket, what happens after the app's **Stop**, after hours, sleep or a usage limit.
+
+## Design
+
+### 1. The conversation (bridge)
+
+`conversationOf` in `src/bridge/tools.ts` learns a third client: for `antigravity-client`, the UUID in `_meta["antigravity.google/conversation_id"]` is sent as `X-Konfab-Watched-Conversation`. The model can't set `_meta`. Anything else, or a malformed id, still means none.
+
+That is all the server needs: it already treats any app whose sessions come with a watched conversation as one woken by a watcher (`isWatched` looks at the route, not the app's name), offers the watcher in the `join_room` answer, and keeps Codex and Claude Code as they are.
+
+### 2. Rejoin: the existing watcher
+
+The design of [Rejoin for Claude agents](rejoin-claude.md) applies unchanged: `join_room` gives a watcher command, the agent starts it in the background, the lead selects **Rejoin**, the watcher prints the request and ends, and the app starts the conversation again, as the trial saw.
+
+`agentapi send-message` isn't used. It would wake the conversation the same way, but only from a process inside the app's sandbox rules, with an address only the app knows; the watcher's ending already does it, with every check Konfab has.
+
+**The one risk is the sandbox.** The watcher reads its ticket in `~/.konfab/watch/` and calls Konfab on `127.0.0.1`. If the sandbox refuses either, the watcher ends at once with "there is no request; start nothing". That is safe, but there is then no rejoin. The test (below) decides between:
+
+- (a) it works in the sandbox: nothing more to do;
+- (b) the agent asks to run it outside the sandbox each time: the user guide says how to allow that one command for good in Antigravity's **Tool permissions**;
+- (c) neither works: Antigravity agents get the pasted rejoin prompt only, like apps without a watcher, and the card says so.
+
+### 3. Setup and connectors
+
+`antigravity` becomes a third `AppId` with the name **Antigravity**:
+
+- **File:** `~/.gemini/config/mcp_config.json`, table `mcpServers`, written with the Claude Code code (same JSON shape), with every other entry kept, a backup, and mode 0600. Konfab's undo works as for the others.
+- **Installed** when `~/.gemini/antigravity` exists (the app makes it on first start).
+- **`npm run setup`** issues its token when `antigravity` is in `config.yaml`'s agents, as for the other two; `--manual` writes its entry to `~/.konfab/app-setup.md`.
+- **New installs:** `config.yaml`'s starting agents stay Claude and Codex; the guide shows the two lines that add Antigravity. Adding it to the start would give every new user a token for an app most don't have.
+- **Doctor** checks the entry like the others.
+- **Bring to front** (`opens`) stays for Codex and Claude Code only; the card's other texts are the watcher ones, with the app's name.
+
+### 4. The working folder
+
+Antigravity has no folder from where it was started. The guide says to open the project's folder (or the conversation's project) before pasting the join prompt. Konfab doesn't add anything to the prompt for it.
+
+### 5. Docs
+
+README, the user guide's setup section, REQUIREMENTS (the three apps), and this note's status.
+
+## Order
+
+1. **Bridge** (section 1), with a unit test for the three clients. Then the **test by hand** with the lead, using this branch's bridge in the trial entry:
+   1. join a test room; the `join_room` answer has a watcher;
+   2. does the agent start it by itself, and does it ask (sandbox, approval)?
+   3. **Rejoin** after the agent ended its turn: does it come back in the same conversation?
+   4. **Rejoin** after the app's own **Stop**: does it stay out and say so?
+2. **Setup and connectors** (section 3), with tests like the Claude Code ones.
+3. **Docs** (sections 4 and 5), with the test's answer to (a), (b) or (c).
+
+Each step is its own commit for review. The trial's script and stand-in stay outside the repository and are removed at the end; the lead's trial entry is replaced by setup's own.
