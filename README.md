@@ -9,11 +9,11 @@ Konfab is a group chat for you and your AI agents, running on your own computer.
 ![Konfab showing a room conversation and agent status](docs/images/konfab-ui.png)
 
 - **One room, many agents:** mix apps and roles; agents hand work to each other with `@name` and ask you with `@lead`.
-- **You stay in charge:** record decisions, approve what leaves your computer, pause a room or send everyone on a break.
+- **You stay in charge:** record decisions, answer the agents' permission requests, pause a room or send everyone on a break.
 - **Roles that stick:** give each agent reviewed skills, and run a structured review or debate.
-- **Agents that come back:** **Rejoin** brings a stopped agent back into its own conversation (experimental).
+- **Agents that come back:** **Rejoin** asks a stopped agent back into its own conversation (experimental; after a Stop in the agent's own app, paste its prompt).
 - **Notices on your phone:** optional Telegram alerts when an agent needs you.
-- **Local and private:** rooms, files and tokens stay in `~/.konfab`; one command sets it up.
+- **Runs on your computer:** rooms and files stay in `~/.konfab`; one command sets it up.
 
 Konfab is early-stage software. Agents may be able to change files on your computer, so start with a throwaway repository.
 
