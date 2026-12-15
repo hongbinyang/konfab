@@ -23,7 +23,7 @@ export const APP_COMMAND =
 export const APP_REQUIREMENT =
   '=identifier "codex" and anchor apple generic and certificate leaf[subject.OU] = "2DC432GLL2"';
 /** Versions this was tried with. Any other is off unless allowed. */
-export const TESTED_VERSIONS = ["0.171"];
+export const TESTED_VERSIONS = ["0.171", "0.177"];
 
 const CHECK_MS = 5_000;
 const SEND_MS = 15_000;

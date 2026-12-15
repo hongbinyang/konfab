@@ -373,6 +373,12 @@ echo "--thread --message"
         /version can't be read/,
       );
     }
+    standIn("exit 0", "codex-cli 0.177.4");
+    expect(await checkCommand(options())).toMatchObject({
+      ok: true,
+      tested: true,
+      version: "0.177",
+    });
     standIn("exit 0");
     expect(await checkCommand(options())).toMatchObject({
       ok: true,

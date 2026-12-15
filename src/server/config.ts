@@ -90,7 +90,7 @@ const configSchema = z.object({
       enabled: z.boolean().default(true),
       wanted_minutes: z.number().int().min(1).max(60).default(10),
       codex_command: z.string().min(1).nullable().default(null),
-      allow_untested_version: z.boolean().default(false),
+      allow_untested_version: z.boolean().default(true),
       claude_watcher: z.boolean().default(false),
       open_apps: z.boolean().default(true),
     })
@@ -98,7 +98,7 @@ const configSchema = z.object({
       enabled: true,
       wanted_minutes: 10,
       codex_command: null,
-      allow_untested_version: false,
+      allow_untested_version: true,
       claude_watcher: false,
       open_apps: true,
     }),

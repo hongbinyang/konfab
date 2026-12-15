@@ -17,6 +17,17 @@ it("still loads config files that set settings removed in later versions", () =>
   expect("ui" in config).toBe(false);
 });
 
+it("uses command versions not yet tried for rejoin unless the lead turns that off", () => {
+  expect(parseConfig("").rejoin.allow_untested_version).toBe(true);
+  expect(
+    parseConfig("rejoin:\n  enabled: true\n").rejoin.allow_untested_version,
+  ).toBe(true);
+  expect(
+    parseConfig("rejoin:\n  allow_untested_version: false\n").rejoin
+      .allow_untested_version,
+  ).toBe(false);
+});
+
 describe("parseConfig", () => {
   it("validates the default working check-in interval", () => {
     expect(parseConfig("").defaults.checkin_minutes).toBe(2);
