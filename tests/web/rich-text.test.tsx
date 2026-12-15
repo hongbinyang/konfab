@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { RichText } from "../../web/src/RichText";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { codeText, RichText } from "../../web/src/RichText";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const html = (body: string, chat = true) =>
   render(<RichText chat={chat}>{body}</RichText>).container;
@@ -91,5 +101,90 @@ describe("message formatting", () => {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     }
+  });
+});
+
+describe("copying a code block", () => {
+  const clipboard = (writeText: (text: string) => Promise<void>) =>
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+  const click = async (button: HTMLElement) => {
+    await act(async () => {
+      fireEvent.click(button);
+      await Promise.resolve();
+    });
+  };
+
+  it("gives each block its own button that copies exactly that block", async () => {
+    const copied: string[] = [];
+    clipboard(async (text) => {
+      copied.push(text);
+    });
+    const first = "const a = 1;\n  indented\ttab";
+    const second = 'x < y && z > "w" `tick` é 日本';
+    const view = html(
+      [
+        "Two blocks and `inline`:",
+        "```ts",
+        first,
+        "```",
+        "",
+        "```",
+        second,
+        "```",
+      ].join("\n"),
+    );
+    const buttons = screen.getAllByRole("button", { name: "Copy code" });
+    expect(buttons).toHaveLength(2);
+    expect(view.querySelectorAll("p code")).toHaveLength(1);
+    await click(buttons[1]);
+    await click(buttons[0]);
+    expect(copied).toEqual([second, first]);
+    // The button isn't part of the code.
+    expect(view.querySelector("pre")?.textContent).not.toContain("Copy");
+  });
+
+  it("keeps blank lines the writer left at the end, and drops only Markdown's own newline", async () => {
+    expect(codeText("a\n")).toBe("a");
+    expect(codeText("a\n\n")).toBe("a\n");
+    expect(codeText("a")).toBe("a");
+    const copied: string[] = [];
+    clipboard(async (text) => {
+      copied.push(text);
+    });
+    html(["```", "a", "", "```"].join("\n"));
+    await click(screen.getByRole("button", { name: "Copy code" }));
+    expect(copied).toEqual(["a\n"]);
+  });
+
+  it("says Copied for a moment, then Copy again", async () => {
+    vi.useFakeTimers();
+    clipboard(async () => {});
+    html("```\nx\n```");
+    const button = screen.getByRole("button", { name: "Copy code" });
+    await click(button);
+    expect(button.textContent).toBe("Copied");
+    // Announced too: the button's own name stays "Copy code".
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("Copied");
+    expect(status.className).toBe("sr-only");
+    act(() => vi.advanceTimersByTime(2000));
+    expect(button.textContent).toBe("Copy");
+    expect(status.textContent).toBe("");
+  });
+
+  it("says how to copy by hand when the clipboard refuses or is missing", async () => {
+    clipboard(() => Promise.reject(new Error("denied")));
+    html("```\nx\n```");
+    await click(screen.getByRole("button", { name: "Copy code" }));
+    expect(screen.getByRole("status").textContent).toBe(
+      "Couldn't copy. Select the code and copy it.",
+    );
+    cleanup();
+    vi.stubGlobal("navigator", {});
+    html("```\nx\n```");
+    await click(screen.getByRole("button", { name: "Copy code" }));
+    expect(screen.getByRole("status").textContent).toBe(
+      "Couldn't copy. Select the code and copy it.",
+    );
   });
 });

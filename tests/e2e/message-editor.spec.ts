@@ -944,3 +944,19 @@ test(
     await page.evaluate("localStorage.clear()");
   },
 );
+
+test("a code block in a message copies exactly its own code", async ({
+  page,
+}) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "copy");
+  const second = 'x < y && "z"\n  indented\n';
+  const body = ["```", "one", "```", "", "```", second, "```"].join("\n");
+  await paste(page, body);
+  expect((await send(page)).body).toBe(body);
+  const buttons = page.getByRole("button", { name: "Copy code" });
+  await expect(buttons).toHaveCount(2);
+  await buttons.nth(1).click();
+  await expect(buttons.nth(1)).toHaveText("Copied");
+  expect(await page.evaluate("navigator.clipboard.readText()")).toBe(second);
+});

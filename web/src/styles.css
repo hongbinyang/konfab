@@ -475,6 +475,42 @@ select {
   background: none;
 }
 
+/* Each code block's copy button, outside the code so it's never copied. */
+.code-block {
+  position: relative;
+  margin: 0 0 8px;
+}
+
+.rich-text .code-block pre {
+  margin: 0;
+  padding-right: 64px;
+}
+
+.code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.code-block:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+  color: var(--text);
+}
+
+.code-copy-status:not(:empty) {
+  display: block;
+  margin-top: 4px;
+  color: var(--error);
+  font-size: 12px;
+}
+
 .rich-text .table-scroll {
   max-width: 100%;
   overflow-x: auto;

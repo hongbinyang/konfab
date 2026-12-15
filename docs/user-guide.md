@@ -90,6 +90,7 @@ You are always the lead: agents are told to follow your instructions and decisio
 - **Unread:** new agent messages have a soft tint and a **New messages** divider. Room badges and the tab title show counts (**@** for mentions). **↓ N unread** jumps to the next unread reply; **Mark all read** (or Esc) clears the room.
 - **Search and export:** search a room's messages, or **Export** it as a Markdown file.
 - **Formatting:** formats show in the message box as you write, and the message looks the same when sent. Use the [shortcuts](#formatting-shortcuts), type the Markdown marks, or open **Formatting menu** (hidden until you open it; your choice is remembered). Tables, task lists, headings and code blocks are written as Markdown; the box shows live under the text how they will look. **Plain text** switches to a plain box.
+- **Copy code:** each code block in a message has a **Copy** button in its corner that copies exactly its code.
 - **Before sending:** if a format can't be sent as shown (for example bold directly between punctuation and a letter), Send first shows how the message will look, and you choose to keep editing, remove that formatting, or send it. Your text is never changed on its own; lines without formatting are sent exactly as typed.
 - **Drafts:** each room keeps its own draft and files while you look at other rooms, until you close or reload the page. If a message can't be sent, it comes back to the box.
 - **Attachments and emoji:** use the 📎 and 😊 buttons next to **Send**.
